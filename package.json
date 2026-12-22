@@ -3,14 +3,15 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tsx quickstart.ts",
+    "start": "node --import tsx src/demo.ts",
     "typecheck": "tsc --noEmit",
     "validate": "omega validate --spec omega.agent.json --json",
     "workflow": "omega workflow run omega.workflow.json --input \"hello\" --json",
     "framework": "omega framework check .omega/framework/nightshift-ci/omega.framework.json --json",
-    "check:scaffold": "tsx scripts/check-scaffold.ts",
+    "check:scaffold": "node --import tsx scripts/check-scaffold.ts",
     "prepack": "npm run check:scaffold",
-    "test": "node --import tsx --test src/*.test.ts"
+    "test": "node --import tsx --test src/*.test.ts",
+    "demo": "node --import tsx src/demo.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0"

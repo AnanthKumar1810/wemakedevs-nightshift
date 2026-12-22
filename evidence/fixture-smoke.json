@@ -1,0 +1,96 @@
+{
+  "kind": "fixture-smoke",
+  "started": "2026-12-22T18:03:02.341Z",
+  "ended": "2026-12-22T18:03:05.922Z",
+  "target": "regular-price",
+  "candidates": [
+    "coffee-price",
+    "seed-sale-cache"
+  ],
+  "observation": {
+    "predecessor": "seed-sale-cache",
+    "order": "forward-first",
+    "triageRunId": "run_e4bc22f9-f8c1-4078-8e0c-98a3182fa0e4",
+    "investigatorRunId": "run_70684d88-8814-429b-9b86-b5805ac01121"
+  },
+  "sequenceLog": [
+    {
+      "ids": [
+        "regular-price"
+      ],
+      "results": {
+        "regular-price": "pass"
+      }
+    },
+    {
+      "ids": [
+        "regular-price"
+      ],
+      "results": {
+        "regular-price": "pass"
+      }
+    },
+    {
+      "ids": [
+        "seed-sale-cache",
+        "regular-price"
+      ],
+      "results": {
+        "seed-sale-cache": "pass",
+        "regular-price": "fail"
+      }
+    },
+    {
+      "ids": [
+        "seed-sale-cache",
+        "regular-price"
+      ],
+      "results": {
+        "seed-sale-cache": "pass",
+        "regular-price": "fail"
+      }
+    },
+    {
+      "ids": [
+        "regular-price",
+        "seed-sale-cache"
+      ],
+      "results": {
+        "regular-price": "pass",
+        "seed-sale-cache": "pass"
+      }
+    },
+    {
+      "ids": [
+        "regular-price",
+        "seed-sale-cache"
+      ],
+      "results": {
+        "regular-price": "pass",
+        "seed-sale-cache": "pass"
+      }
+    }
+  ],
+  "result": {
+    "target": "regular-price",
+    "predecessor": "seed-sale-cache",
+    "alone": [
+      "pass",
+      "pass"
+    ],
+    "after": [
+      "fail",
+      "fail"
+    ],
+    "reversed": [
+      "pass",
+      "pass"
+    ],
+    "verdict": "order-sensitive"
+  },
+  "limits": [
+    "One bundled test fixture",
+    "No source mutation",
+    "No SonarQube analysis included"
+  ]
+}

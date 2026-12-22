@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: V01 order-sensitive
+ok 1 - V01 order-sensitive
+  ---
+  duration_ms: 1.282116
+  type: 'test'
+  ...
+# Subtest: V02 persistent
+ok 2 - V02 persistent
+  ---
+  duration_ms: 0.178369
+  type: 'test'
+  ...
+# Subtest: V03 not-reproduced
+ok 3 - V03 not-reproduced
+  ---
+  duration_ms: 0.142776
+  type: 'test'
+  ...
+# Subtest: V04 inconclusive
+ok 4 - V04 inconclusive
+  ---
+  duration_ms: 0.100803
+  type: 'test'
+  ...
+# Subtest: V05 mixed
+ok 5 - V05 mixed
+  ---
+  duration_ms: 0.160512
+  type: 'test'
+  ...
+# Subtest: V06 insufficient
+ok 6 - V06 insufficient
+  ---
+  duration_ms: 0.075153
+  type: 'test'
+  ...
+# Subtest: V07 insufficient
+ok 7 - V07 insufficient
+  ---
+  duration_ms: 0.21207
+  type: 'test'
+  ...
+# Subtest: V08 insufficient
+ok 8 - V08 insufficient
+  ---
+  duration_ms: 0.075063
+  type: 'test'
+  ...
+# Subtest: V09 insufficient
+ok 9 - V09 insufficient
+  ---
+  duration_ms: 0.113672
+  type: 'test'
+  ...
+# Subtest: V10 insufficient
+ok 10 - V10 insufficient
+  ---
+  duration_ms: 0.152961
+  type: 'test'
+  ...
+# Subtest: V11 inconclusive
+ok 11 - V11 inconclusive
+  ---
+  duration_ms: 0.257188
+  type: 'test'
+  ...
+# Subtest: V12 insufficient
+ok 12 - V12 insufficient
+  ---
+  duration_ms: 0.084979
+  type: 'test'
+  ...
+# Subtest: E01 measured order effect with reverse control first
+ok 13 - E01 measured order effect with reverse control first
+  ---
+  duration_ms: 246.112175
+  type: 'test'
+  ...
+# Subtest: E02 unrelated predecessor in forward-first trials
+ok 14 - E02 unrelated predecessor in forward-first trials
+  ---
+  duration_ms: 323.287779
+  type: 'test'
+  ...
+# Subtest: E03 second test failure defeats simple order explanation
+ok 15 - E03 second test failure defeats simple order explanation
+  ---
+  duration_ms: 215.131279
+  type: 'test'
+  ...
+# Subtest: E04 incomplete and failed executions cannot confirm an order effect
+ok 16 - E04 incomplete and failed executions cannot confirm an order effect
+  ---
+  duration_ms: 0.988052
+  type: 'test'
+  ...
+# Subtest: E05 invalid budgets and repeated identities cannot launch trials
+ok 17 - E05 invalid budgets and repeated identities cannot launch trials
+  ---
+  duration_ms: 0.996644
+  type: 'test'
+  ...
+# Subtest: F01 fresh process per trial and shared cache within pair
+ok 18 - F01 fresh process per trial and shared cache within pair
+  ---
+  duration_ms: 237.654407
+  type: 'test'
+  ...
+# Subtest: F02 unrelated test leaves price alone
+ok 19 - F02 unrelated test leaves price alone
+  ---
+  duration_ms: 42.9334
+  type: 'test'
+  ...
+# Subtest: F03 reverse pair reveals a second failure, retain both outcomes
+ok 20 - F03 reverse pair reveals a second failure, retain both outcomes
+  ---
+  duration_ms: 40.052996
+  type: 'test'
+  ...
+# Subtest: F04 reject unknown tests, repeated IDs and invalid lengths before launch
+ok 21 - F04 reject unknown tests, repeated IDs and invalid lengths before launch
+  ---
+  duration_ms: 0.696792
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1119.034928

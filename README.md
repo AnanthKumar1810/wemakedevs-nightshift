@@ -9,7 +9,7 @@ Which earlier test changes the outcome of a failing test? This project investiga
 Use Node.js 24 and npm from the project root.
 
 ```sh
-npm ci
+npm ci --ignore-scripts
 npm run typecheck
 npm test
 npm run test:coverage

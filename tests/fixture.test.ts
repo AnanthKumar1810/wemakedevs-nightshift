@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { trial } from './fixture.js';
+import { trial } from '../src/fixture.js';
 
 const target = 'regular-price';
 const seed = 'seed-sale-cache';

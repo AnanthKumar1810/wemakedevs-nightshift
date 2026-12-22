@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { classify } from './verdict.js';
+import { classify } from '../src/verdict.js';
 
 const P = ['pass', 'pass'];
 const F = ['fail', 'fail'];

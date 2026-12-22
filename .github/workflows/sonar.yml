@@ -1,0 +1,55 @@
+name: FalsifyShift quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - name: Verify LCOV output
+        run: |
+          test -s coverage/lcov.info
+          grep -q '^SF:src/types/contracts.ts$' coverage/lcov.info
+      - name: Check SonarQube configuration
+        id: sonar
+        if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+        env:
+          ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+          PROJECT: ${{ vars.SONAR_PROJECT_KEY }}
+        run: |
+          org=${ORGANIZATION:-$(sed -n 's/^sonar.organization=//p' sonar-project.properties)}
+          key=${PROJECT:-$(sed -n 's/^sonar.projectKey=//p' sonar-project.properties)}
+          if [[ ! "$org" =~ ^[a-zA-Z0-9_.:-]+$ || ! "$key" =~ ^[a-zA-Z0-9_.:-]+$ ]]; then
+            echo "::error::Set SONAR_ORGANIZATION and SONAR_PROJECT_KEY in repository variables or sonar-project.properties."
+            exit 1
+          fi
+          printf 'org=%s\nproject=%s\n' "$org" "$key" >> "$GITHUB_OUTPUT"
+      - name: Scan with SonarQube Cloud
+        if: steps.sonar.outcome == 'success'
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >-
+            -Dsonar.organization=${{ steps.sonar.outputs.org }}
+            -Dsonar.projectKey=${{ steps.sonar.outputs.project }}
+            -Dsonar.qualitygate.wait=true

@@ -5,19 +5,17 @@
   "scripts": {
     "start": "node --import tsx src/demo.ts",
     "typecheck": "tsc --noEmit",
-    "validate": "omega validate --spec omega.agent.json --json",
-    "workflow": "omega workflow run omega.workflow.json --input \"hello\" --json",
-    "framework": "omega framework check .omega/framework/nightshift-ci/omega.framework.json --json",
-    "check:scaffold": "node --import tsx scripts/check-scaffold.ts",
-    "prepack": "npm run check:scaffold",
-    "test": "node --import tsx --test src/*.test.ts",
-    "demo": "node --import tsx src/demo.ts"
+    "demo": "node --import tsx src/demo.ts",
+    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "test:coverage": "c8 --all --include \"src/**/*.ts\" --reporter=text --reporter=lcovonly npm test"
   },
   "dependencies": {
-    "@future-agi/omega-core": "1.9.0"
+    "@future-agi/omega-core": "1.9.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^22.15.21",
+    "c8": "12.0.0",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   }

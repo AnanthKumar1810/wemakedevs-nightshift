@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { investigate } from './experiment.js';
-import { trial } from './fixture.js';
+import { investigate } from '../src/experiment.js';
+import { trial } from '../src/fixture.js';
 
 test('E01 measured order effect with reverse control first', () => {
   const sequences: string[][] = [];

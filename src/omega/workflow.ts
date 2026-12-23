@@ -1,0 +1,287 @@
+import { createHash, randomUUID } from 'node:crypto';
+import {
+  AgentWorkflowRunner,
+  createWorkflowCheckpointer,
+  defineWorkflow,
+  OmegaRuntime,
+  SqliteWorkflowRunStore,
+  ToolRegistry,
+  toolStep,
+  type TraceEvent,
+  type AgentWorkflowRunnerOptions,
+} from '@future-agi/omega-core';
+import { z } from 'zod';
+import { diagnoseOrderDependency } from '../kernel/ddmin.js';
+import { executeBoundedRepair, type RepairInput } from '../adapters/repair-pipeline.js';
+import type { SonarClient } from '../adapters/sonar-client.js';
+import {
+  DiagnosisSchema,
+  RepairResultSchema,
+  VerificationVerdictSchema,
+  RunLogEntrySchema,
+  type RunLogEntry,
+} from '../types/contracts.js';
+import {
+  createAgents,
+  triageAgent,
+  investigatorAgent,
+  verifierAgent,
+  TriageDecisionSchema,
+  InvestigatorDecisionSchema,
+  VerifierReviewSchema,
+} from './agents.js';
+import type { ProviderOptions } from './provider.js';
+
+export type WorkflowOptions = Parameters<typeof diagnoseOrderDependency>[0] & {
+  runId?: string;
+  storePath: string;
+  model?: ProviderOptions;
+  sonarClient?: Pick<SonarClient, 'fetchOpenIssues'>;
+  repairConfig?: Omit<
+    RepairInput,
+    'diagnosis' | 'repoRoot' | 'victimFile' | 'expectedCommitSha' | 'baseRef'
+  >;
+  onStageCommitted?: (stageName: string) => void | Promise<void>;
+};
+const decisions = z.object({
+  triage: TriageDecisionSchema,
+  diagnosis: DiagnosisSchema,
+  investigator: InvestigatorDecisionSchema,
+  repairResult: RepairResultSchema,
+  verificationVerdict: VerificationVerdictSchema,
+  verifierReview: VerifierReviewSchema,
+  patchContent: z.string().optional(),
+});
+type Decisions = z.infer<typeof decisions>;
+interface History {
+  runLogEntries: RunLogEntry[];
+  traces: TraceEvent[];
+}
+export type WorkflowExecutionResult = Decisions &
+  History & {
+    runId: string;
+    status: 'COMPLETED';
+    recovery: { resumed: boolean; skippedStages: string[]; executedStages: string[] };
+  };
+const stages = ['triage', 'investigate', 'repair', 'verify', 'record'] as const;
+const owners = {
+  triage: triageAgent.id,
+  investigate: investigatorAgent.id,
+  repair: 'bounded-repair',
+  verify: verifierAgent.id,
+  record: 'recorder',
+};
+function operations(
+  o: WorkflowOptions,
+  state: Partial<Decisions>,
+  agents: ReturnType<typeof createAgents>,
+) {
+  const { incident, victimFile, candidatePredecessors, repairConfig } = o;
+  return {
+    async triage() {
+      const issues = await o.sonarClient
+        ?.fetchOpenIssues()
+        .catch(() => ({ status: 'SONAR_UNAVAILABLE', issues: [] }));
+      state.triage = await agents.triage(incident, victimFile, candidatePredecessors, issues);
+      return state.triage.priority;
+    },
+    async investigate() {
+      const { selectedPredecessors } = TriageDecisionSchema.parse(state.triage);
+      const { diagnosis, history } = await diagnoseOrderDependency({
+        ...o,
+        candidatePredecessors: selectedPredecessors,
+      });
+      state.diagnosis = diagnosis;
+      state.investigator = await agents.investigate(diagnosis, history.length);
+      return diagnosis.verdict;
+    },
+    async repair() {
+      const diagnosis = DiagnosisSchema.parse(state.diagnosis);
+      if (diagnosis.repairEligible && state.investigator?.requestRepair && repairConfig) {
+        Object.assign(
+          state,
+          await executeBoundedRepair({
+            ...repairConfig,
+            repoRoot: incident.repoPath,
+            baseRef: incident.commitSha,
+            expectedCommitSha: incident.commitSha,
+            victimFile,
+            diagnosis,
+          }),
+        );
+      } else {
+        state.repairResult = { status: 'NO_CHANGE', modifiedFiles: [] };
+        state.verificationVerdict = {
+          status: 'ABSTAINED',
+          reasons: ['Repair ineligible, unrequested or unconfigured'],
+          sonarGateStatus: 'NOT_CHECKED',
+        };
+      }
+      return RepairResultSchema.parse(state.repairResult).status;
+    },
+    async verify() {
+      state.verifierReview = await agents.verify(
+        DiagnosisSchema.parse(state.diagnosis),
+        RepairResultSchema.parse(state.repairResult),
+        VerificationVerdictSchema.parse(state.verificationVerdict),
+      );
+      return state.verifierReview.recommendedStatus;
+    },
+    async record() {
+      decisions.parse(state);
+      return 'COMPLETED';
+    },
+  };
+}
+function bindInput(o: WorkflowOptions) {
+  const { incident, victimFile, controlFile, candidatePredecessors, budget, repairConfig } = o;
+  return createHash('sha256')
+    .update(
+      JSON.stringify({
+        incident,
+        victimFile,
+        controlFile,
+        candidatePredecessors,
+        budget,
+        allowed: repairConfig?.allowedWritePrefixes,
+        protected: repairConfig?.protectedTestFiles,
+        patch: repairConfig?.patchOutputPath,
+        gate: !!repairConfig?.sonarClient,
+      }),
+    )
+    .digest('hex');
+}
+function buildGraph(runId: string, o: WorkflowOptions, state: Partial<Decisions> & History) {
+  const agents = createAgents(o.model);
+  const tasks = operations(o, state, agents);
+  const logs = state.runLogEntries;
+  const offset = logs.at(-1)?.monotonicMs ?? 0;
+  const origin = performance.now();
+  const steps = stages.map((phase, index) =>
+    toolStep(phase, {
+      name: phase,
+      description: 'Run the ' + phase + ' stage',
+      inputSchema: { type: 'object' },
+      async execute() {
+        if (index !== logs.length) throw Error('Unexpected stage order');
+        const started = performance.now();
+        const result = await tasks[phase]();
+        const now = new Date();
+        const end = performance.now();
+        logs.push(
+          RunLogEntrySchema.parse({
+            runId,
+            phase,
+            seq: index + 1,
+            agentId: owners[phase],
+            incidentId: o.incident.id,
+            action: phase,
+            result,
+            humanIntervention: false,
+            durationMs: end - started,
+            monotonicMs: offset + end - origin,
+            utcTs: now.toISOString(),
+            istTs: new Date(now.getTime() + 19800000).toISOString().replace('Z', '+05:30'),
+          }),
+        );
+        state.traces.push(...agents.trace.events.splice(0));
+        return { phase };
+      },
+    }),
+  );
+  const graph = defineWorkflow({ id: 'falsifyshift-v1', name: 'FalsifyShift', steps });
+  const tools = new ToolRegistry();
+  for (const tool of graph.tools) tools.register(tool);
+  return { workflow: graph.workflow, runtime: new OmegaRuntime({ tools }) };
+}
+async function execute(
+  store: SqliteWorkflowRunStore,
+  runId: string,
+  o: WorkflowOptions,
+  resumed: boolean,
+): Promise<WorkflowExecutionResult> {
+  const cp = createWorkflowCheckpointer({ store, durability: 'sync' });
+  const prior = await cp.store.get(runId);
+  const input = { input: bindInput(o) };
+  if (resumed ? prior?.input.input !== input.input : !!prior)
+    throw Error('Missing, conflicting or reused run');
+  const state: Partial<Decisions> & History = JSON.parse(
+    String(prior?.metadata?.snapshot ?? '{"runLogEntries":[],"traces":[]}'),
+  );
+  const skippedStages = state.runLogEntries.map((row) => row.phase);
+  const result = (): WorkflowExecutionResult => ({
+    ...decisions.parse(state),
+    runId,
+    status: 'COMPLETED',
+    traces: state.traces,
+    runLogEntries: state.runLogEntries,
+    recovery: {
+      resumed,
+      skippedStages,
+      executedStages: state.runLogEntries.slice(skippedStages.length).map((row) => row.phase),
+    },
+  });
+  if (prior?.status === 'succeeded') return result();
+  const { workflow, runtime } = buildGraph(runId, o, state);
+  const checkpoints = [...(prior?.run.checkpoints ?? [])];
+  const checkpoint = checkpoints.at(-1);
+  const onCheckpoint: AgentWorkflowRunnerOptions['onCheckpoint'] = async (c, context) => {
+    const row = state.runLogEntries.at(-1);
+    if (c.phase !== 'after_superstep' || !row || row.checkpointId) return;
+    row.checkpointId = c.id;
+    checkpoints.push(c);
+    const complete = row.phase === 'record';
+    const saved = await store.saveIf(runId, (current) => {
+      if (
+        current?.run.checkpoints.length !==
+        (checkpoints.length === 1 ? undefined : checkpoints.length - 1)
+      )
+        return undefined;
+      return {
+        workflow,
+        input,
+        metadata: { snapshot: JSON.stringify(state) },
+        run: {
+          id: runId,
+          workflowId: context.workflowId,
+          traceId: context.traceId,
+          status: complete ? 'succeeded' : 'waiting',
+          startedAt: checkpoints[0].createdAt,
+          endedAt: c.createdAt,
+          supersteps: c.superstep + 1,
+          steps: [],
+          checkpoints,
+          output: complete ? result().status : null,
+        },
+      };
+    });
+    if (!saved) throw Error('Concurrent checkpoint conflict');
+    await o.onStageCommitted?.(row.phase);
+  };
+  const runner = new AgentWorkflowRunner({
+    runtime,
+    durability: cp.durability,
+    onCheckpoint,
+    journal: false,
+  });
+  const output = checkpoint
+    ? await runner.resume(workflow, input, { checkpoint, previousCheckpoints: [...checkpoints], runId })
+    : await runner.run(workflow, input);
+  if (output.status !== 'succeeded' || checkpoints.length !== stages.length)
+    throw Error('Workflow did not complete');
+  return result();
+}
+async function withStore(id: string, o: WorkflowOptions, resume: boolean) {
+  const store = await SqliteWorkflowRunStore.open(o.storePath);
+  try {
+    return await execute(store, id, o, resume);
+  } finally {
+    store.close();
+  }
+}
+export function runIncidentWorkflow(options: WorkflowOptions) {
+  return withStore(options.runId ?? randomUUID(), options, false);
+}
+export function resumeIncidentWorkflow(runId: string, options: WorkflowOptions) {
+  return withStore(runId, options, true);
+}

@@ -77,3 +77,133 @@ Vortex is off in the settings for this folder
 Local Tirion 0.6.0.998 rejects top-level `--json` (exit 2). For a single aggregate JSON response, use `--prompt <PROMPT> --cd <DIR> --timeout <SECONDS> --prompt-permission-mode fail-on-ask --format result-json`. The installed binary accepted this combination with `--help`. Both `vortex status --json` and `ci failures --json` are listed in their subcommand help. The local disabled status appears in `data.phase`.
 
 An offline smoke test with the real CLI and a simulated loopback provider returned `outcome: {"status":"completed"}`, with `session_id`, `final_text`, and `usage` at the root. The adapter normalizes this nested outcome and also accepts a string outcome. Vortex was disabled during the test.
+
+## Phase 4 | Omega 1.9.0 signatures
+
+Selected declaration lines from `node_modules/@future-agi/omega-core/dist/`. The left column gives the source line. Optional members outside the integration are omitted.
+
+### `runtime.d.ts` · `OmegaRuntime`
+
+```text
+1124  export declare class OmegaRuntime {
+1272      constructor(options?: OmegaRuntimeOptions);
+1290      run(agent: AgentSpec, input: RunInput, options?: OmegaRuntimeRunOptions): Promise<RunOutput>;
+```
+
+### `types.d.ts` · `TraceSink`
+
+```text
+2349  export interface TraceSink {
+2350      record(event: TraceEvent): Promise<void> | void;
+```
+
+### `types.d.ts` · `ModelProvider`
+
+```text
+777  export interface ModelProvider {
+851      generate(request: ModelRequest): Promise<ModelResponse>;
+```
+
+### `models.d.ts` · `ProviderRegistry`
+
+```text
+156  export declare class ProviderRegistry {
+159      register(provider: ModelProvider): this;
+161      get(id: string): ModelProvider;
+163      has(id: string): boolean;
+165      list(): readonly string[];
+```
+
+### `models.d.ts` · `ChatCompletionsCompatibleOptions`
+
+```text
+240  export interface ChatCompletionsCompatibleOptions extends OmegaNativeStructuredOutputOptions, ChatCompletionsRouteOptions {
+369      readonly id: string;
+382      readonly totalTimeoutMs?: number;
+388      readonly model: string;
+390      readonly baseUrl: string;
+392      readonly apiKey?: string;
+```
+
+### `models.d.ts` · `ChatCompletionsCompatibleProvider`
+
+```text
+566  export declare class ChatCompletionsCompatibleProvider implements ModelProvider {
+596      constructor(options: ChatCompletionsCompatibleOptions);
+610      generate(unmaskedRequest: ModelRequest): Promise<ModelResponse>;
+```
+
+### `framework.d.ts` · `defineWorkflow`
+
+```text
+1941  export declare function defineWorkflow(options: DefineWorkflowOptions): OmegaWorkflow;
+```
+
+### `framework.d.ts` · `toolStep`
+
+```text
+1955  export declare function toolStep(id: string, toolLike: ToolName | ToolDefinition, options?: OmegaToolWorkflowStepOptions): OmegaWorkflowStep;
+```
+
+### `framework.d.ts` · `OmegaWorkflow`
+
+```text
+738  export interface OmegaWorkflow {
+739      readonly workflow: AgentWorkflow;
+```
+
+### `workflow.d.ts` · `AgentWorkflowRunnerOptions`
+
+```text
+423  export interface AgentWorkflowRunnerOptions {
+474      readonly durability?: "sync" | "async" | "exit";
+492      readonly onCheckpoint?: (checkpoint: AgentWorkflowCheckpoint, context: Readonly<Pick<AgentWorkflowStreamEvent, "workflowId" | "workflowRunId" | "traceId">>) => Promise<void> | void;
+```
+
+### `workflow.d.ts` · `AgentWorkflowRunner`
+
+```text
+622  export declare class AgentWorkflowRunner {
+671      constructor(options?: AgentWorkflowRunnerOptions);
+685      run(workflow: AgentWorkflow, input: AgentWorkflowRunInput): Promise<AgentWorkflowRunOutput>;
+700      resume(workflow: AgentWorkflow, input: AgentWorkflowRunInput, options: AgentWorkflowResumeOptions): Promise<AgentWorkflowRunOutput>;
+```
+
+### `workflow-thread-checkpointer.d.ts` · `createWorkflowCheckpointer`
+
+```text
+86  export declare function createWorkflowCheckpointer(options: WorkflowCheckpointerOptions): WorkflowCheckpointer;
+```
+
+### `workflow-thread-checkpointer.d.ts` · `WorkflowCheckpointerOptions`
+
+```text
+8  export interface WorkflowCheckpointerOptions {
+10      readonly store: WorkflowRunStore;
+17      readonly durability?: WorkflowCheckpointDurability;
+```
+
+### `workflow-runs.d.ts` · `WorkflowRunStore`
+
+```text
+172  export interface WorkflowRunStore {
+174      save(record: WorkflowRunCreate): Promise<WorkflowRunRecord>;
+176      get(id: string): Promise<WorkflowRunRecord | undefined>;
+178      list(status?: AgentWorkflowRunStatus): Promise<WorkflowRunRecord[]>;
+187      saveIf?(id: string, build: (current: WorkflowRunRecord | undefined) => WorkflowRunCreate | undefined): Promise<WorkflowRunRecord | undefined>;
+```
+
+### `sqlite.d.ts` · `SqliteWorkflowRunStore`
+
+```text
+293  export declare class SqliteWorkflowRunStore implements WorkflowRunStore {
+299      private constructor();
+300      static open(databasePath: string, options?: SqliteStoreOptions): Promise<SqliteWorkflowRunStore>;
+301      save(input: WorkflowRunCreate): Promise<WorkflowRunRecord>;
+303      get(id: string): Promise<WorkflowRunRecord | undefined>;
+304      appendCheckpoint(entry: WorkflowRunCheckpointAppend): Promise<WorkflowRunRecord>;
+306      saveIf(id: string, build: (current: WorkflowRunRecord | undefined) => WorkflowRunCreate | undefined): Promise<WorkflowRunRecord | undefined>;
+322      close(): void;
+```
+
+The five tool steps run through AgentWorkflowRunner. The synchronous onCheckpoint callback saves each application snapshot together with the SDK checkpoint using SQLite saveIf. The stage hook runs after that write. A completed record has SDK status `succeeded` and application output `COMPLETED`. Recovery assumes one active worker per run. A kill within an unfinished stage can leave uncommitted external effects.

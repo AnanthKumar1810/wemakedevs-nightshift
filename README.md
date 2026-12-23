@@ -2,7 +2,40 @@
 
 Which earlier test changes the outcome of a failing test? This project investigates that question by comparing the same target alone, after a suspected predecessor, and before that predecessor.
 
-**Development checkpoint.** The two-agent demo uses a local model and the Omega SDK. The tests check classification and execute controlled experiments against a bundled example. No six-hour result or SonarQube quality gate is claimed.
+## 60-second judge quickstart
+
+From the trusted checkout with Node 24, install dependencies once. The offline demo uses scripted decisions through the real Omega runtime, a temporary Git repository, real Node probes and SQLite. It requires no API key. Installation time varies.
+
+```sh
+npm ci --ignore-scripts
+npm run demo:pull-the-plug -- --offline-stub --run-id judge-1 --pause-after-investigate-ms 15000
+```
+
+Press Ctrl+C when **CHECKPOINT 2 SAVED TO SQLITE** appears. Repeat the identical command. Check that `skippedStages` contains triage and investigate and that repair, verify and record execute once. Open `runs/pull-the-plug-report/morning-report.html` offline. A completed ID stays completed. Choose a fresh ID to repeat. Omit `--offline-stub` for live model decisions. The demo deliberately withholds repairs. Its evidence stays separate from shift logs.
+
+## Overnight patrol
+
+Run only trusted test suites. Tests execute as your OS user. Use a clean, dedicated checkout and an awake machine. The default bundled target sweeps two cache tests in both orders, with a separate health control. It is diagnostic only. It cannot establish performance on external repositories.
+
+```sh
+npm run nightshift -- start --dry-sweep-only --max-cycles 2 --poll-seconds 1 --output-dir runs/smoke
+npm run nightshift -- start --hours 6 --poll-seconds 15 --run-id overnight-1 --output-dir runs
+npm run verify-run -- --log runs/night-shift.jsonl
+```
+
+Use a fresh output directory per patrol. Open `morning-report.md` or `morning-report.html` after each cycle. Check `night-shift.log`, `night-shift.jsonl` and `verification-summary.json` before publishing. SIGINT or SIGTERM requests a stop after active work and flags intervention. The verifier checks consistency, elapsed wall and monotonic time, activity, secrets and report presence. It cannot authenticate the origin of a file or certify sponsor participation. A short test with `--min-seconds` is only a smoke check. No six-hour result is claimed here.
+
+### Configuration
+
+- `OMEGA_BASE_URL` defaults to `http://127.0.0.1:8080/v1`. Set `OMEGA_MODEL` (default `qwen3-4b`), optional `OMEGA_API_KEY` and optional `OMEGA_HEALTH_URL` for the live server.
+- Keep `SONAR_TOKEN` in the process environment or CI secrets. The client checks the configured FalsifyShift project against the checkout SHA. Install and authenticate Tirion separately. The repair adapter receives `TIRION_VORTEX_TOKEN`, `TIRION_VORTEX_ORGANIZATION`, `TIRION_VORTEX_PROJECT`, `TIRION_VORTEX_SERVER_URL` and `TIRION_VORTEX_CLOUD` (eu or us). Never check in credentials.
+- Supply `--repo PATH --targets suites.json` for trusted Node test files. Each target in the JSON array declares `id`, `workspaceRoot` relative to the repo, `testFiles`, `controlFile`, `protectedTestFiles` and `allowedWritePrefixes`. Use repository-relative paths ending in .test.js, .test.mjs or .test.cjs for tests. Keep the control independent. Only allowlisted test files can become CI or Sonar investigation targets. Other issues provide context.
+- For repairs, protect all tests, allow only production source directories and place `--store` outside the target checkout for private patch export. The gate covers the base commit. Review every diff and run fresh CI before merging.
+- Use `npm run nightshift -- resume --run-id INCIDENT_ID --store runs/night-shift.sqlite --repo PATH --output-dir runs` for a saved incident. Find the incident ID on the patrol investigation line. Keep the same checkout revision, trusted SQLite file and adjacent private .state directory. Manual recovery writes a separate resume-report folder. It does not extend the original timed shift. Use one worker per run. An interrupted, uncommitted operation may need manual cleanup.
+
+### AI tools disclosure
+
+Sonar Tirion drafted the original classifier, handoff, experiment controller and contracts. Gemini contributed architecture and review guidance. Codex implemented the Phase 5 CLI, patrol, evidence checks, reports and tests. The runtime uses Future AGI Omega. The smoke demo does not establish live Tirion or Vortex use.
 
 ## Try the evidence checks
 
@@ -35,7 +68,7 @@ The project code, tests and traces in this repository were independently created
 
 Tirion with a local Qwen3 4B Instruct model drafted the classifier, agent handoff and initial experiment controller. Codex handled setup, SDK corrections, independent execution of both pair orders, review, fixture integration, automated tests and documentation. The development prompt is in [docs](docs/tirion-verdict.txt). Omega CLI 1.9.0 created the development scaffold. Phase 1 removed the unused echo starter and placeholder tools. Tirion drafted the Phase 1 contracts. Codex corrected required fields, migrated the tests and added coverage and scanner configuration.
 
-Next milestones are a real CI event queue, durable recovery, an analyzed revision in SonarQube Cloud and a morning report from a real unattended shift. The crew has no permission to merge or execute third-party code.
+The crew has no permission to merge or execute third-party code.
 
 ## Reproduce the fixture independently
 
@@ -79,6 +112,6 @@ Run `npm run test:coverage` to execute the same Node tests under c8. The report 
 
 ### SonarQube Cloud
 
-[FalsifyShift on SonarQube Cloud](https://sonarcloud.io/project/information?id=AnanthKumar1810_wemakedevs-nightshift) uses organization `ananthkumar1810` and project `AnanthKumar1810_wemakedevs-nightshift`. Both keys are set in `sonar-project.properties`. Leave the optional GitHub variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY` unset to use these values. Store `SONAR_TOKEN` only as a GitHub Actions secret. Use CI analysis for this project and keep the event quality gate unchanged.
+[FalsifyShift on SonarQube Cloud](https://sonarcloud.io/project/information?id=AnanthKumar1810_wemakedevs-nightshift) uses organization `ananthkumar1810` and project `AnanthKumar1810_wemakedevs-nightshift`. Both keys are set in `sonar-project.properties`. Leave the optional GitHub variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY` unset to use these values. In CI, store `SONAR_TOKEN` only as a GitHub Actions secret. Use CI analysis for this project and keep the event quality gate unchanged.
 
 The workflow checks pushes and pull requests to `main`. It runs tests on fork and Dependabot pull requests without passing the scan credential. On trusted events it requires both keys, scans the source with LCOV and waits for the quality gate. A local coverage report does not establish a Cloud gate result.

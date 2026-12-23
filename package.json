@@ -7,7 +7,10 @@
     "typecheck": "tsc --noEmit",
     "demo": "node --import tsx src/demo.ts",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
-    "test:coverage": "c8 --all --include \"src/**/*.ts\" --reporter=text --reporter=lcovonly npm test"
+    "test:coverage": "c8 --all --include \"src/**/*.ts\" --reporter=text --reporter=lcovonly npm test",
+    "nightshift": "node --import tsx src/cli/main.ts",
+    "demo:pull-the-plug": "node --import tsx src/cli/main.ts demo:pull-the-plug",
+    "verify-run": "node --import tsx src/cli/main.ts verify-run"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0",

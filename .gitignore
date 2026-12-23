@@ -4,4 +4,13 @@ dist/
 .env
 coverage/
 .scannerwork/
-runs/
+runs/*
+runs/*.sqlite
+runs/*.sqlite-wal
+runs/*.sqlite-shm
+runs/pull-the-plug*
+!runs/night-shift.log
+!runs/night-shift.jsonl
+!runs/morning-report.md
+!runs/morning-report.html
+!runs/verification-summary.json

@@ -1,17 +1,127 @@
-# FalsifyShift · WeMakeDevs Night Shift
+# FalsifyShift
 
-Which earlier test changes the outcome of a failing test? This project investigates that question by comparing the same target alone, after a suspected predecessor, and before that predecessor.
+**A falsification-first autonomous overnight CI investigator for Node.js tests.**
 
-## 60-second judge quickstart
+A checkout test fails in the suite and passes on its own. Which earlier test changed the result? FalsifyShift replays both orders, narrows the failing sequence and runs an unrelated control. In the morning, you can inspect the evidence before deciding what to fix.
 
-From the trusted checkout with Node 24, install dependencies once. The offline demo uses scripted decisions through the real Omega runtime, a temporary Git repository, real Node probes and SQLite. It requires no API key. Installation time varies.
+[SonarQube Cloud](https://sonarcloud.io/dashboard?id=AnanthKumar1810_wemakedevs-nightshift&branch=main) · [Hosted tests](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/runs/51221756162) · [Run log](runs/night-shift.log) · [Morning report](runs/morning-report.html) · [MIT](LICENSE)
 
-```sh
-npm ci --ignore-scripts
-npm run demo:pull-the-plug -- --offline-stub --run-id judge-1 --pause-after-investigate-ms 15000
+> **[PENDING 6H RUN]** The run links above are reserved for the completed patrol. Until those artifacts are published, use the offline demonstration below.
+
+### Clean-room origin
+
+The team independently created the code, tests and traces for the WeMakeDevs Night Shift Hackathon, December 17–23, 2026. No code, tests, agents or execution records were copied from the earlier competition entry.
+
+## Judge quickstart
+
+Use Node.js 24, npm and Git on Linux. From a trusted checkout, install once with `npm ci --ignore-scripts`. The following rehearsal needs no credentials. Keep the same terminal open so both invocations use the same temporary directory.
+
+```bash
+DEMO_DIR=$(mktemp -d)
+npm run demo:pull-the-plug -- --offline-stub --output-dir "$DEMO_DIR" --run-id judge-1 --pause-after-investigate-ms 15000
 ```
 
-Press Ctrl+C when **CHECKPOINT 2 SAVED TO SQLITE** appears. Repeat the identical command. Check that `skippedStages` contains triage and investigate and that repair, verify and record execute once. Open `runs/pull-the-plug-report/morning-report.html` offline. A completed ID stays completed. Choose a fresh ID to repeat. Omit `--offline-stub` for live model decisions. The demo deliberately withholds repairs. Its evidence stays separate from shift logs.
+Press **Ctrl+C** when **CHECKPOINT 2 SAVED TO SQLITE** appears. Run the same command again.
+
+```bash
+npm run demo:pull-the-plug -- --offline-stub --output-dir "$DEMO_DIR" --run-id judge-1 --pause-after-investigate-ms 15000
+cat "$DEMO_DIR/pull-the-plug-report/morning-report.md"
+```
+
+Open `$DEMO_DIR/pull-the-plug-report/morning-report.html` locally for the timeline. The offline provider supplies scripted decisions. Omega, SQLite, the test processes and the interruption are real. The demo withholds repairs.
+
+**What to look for** — in a 7.59-second rehearsal after dependency installation, the second process reported `resumed: true`, skipped triage and investigation, then completed repair, verification and recording. The diagnosis was `CONFIRMED_POLLUTER` and patch review was `ABSTAINED`. Timing depends on the machine and when you interrupt.
+
+| Probe | Observed checkout result | What it tests |
+| --- | --- | --- |
+| ISO | Passed 2/2 | Does checkout fail by itself? |
+| ORD | Failed 4/4 across full and reduced sequences | Does running the cache test first reproduce the failure? |
+| REV | Passed 2/2 | Does reversing the pair remove the failure? |
+| CTRL | Passed 2/2 | Does an unrelated health test have the same effect? |
+
+The [cache predecessor](fixtures/order-bug-demo/02-cache-polluter.test.mjs) changes the observed outcome of [checkout](fixtures/order-bug-demo/05-checkout.test.mjs). The experiment identifies an order dependency. Inspect the shared state before choosing a code change.
+
+For live decisions, start a compatible model server and use a fresh directory. Set `OMEGA_API_KEY` privately if your provider requires it. Repeat the live command after the checkpoint interruption.
+
+```bash
+export OMEGA_BASE_URL=http://127.0.0.1:8080/v1 OMEGA_MODEL=qwen3-4b
+LIVE_DIR=$(mktemp -d)
+npm run demo:pull-the-plug -- --output-dir "$LIVE_DIR" --pause-after-investigate-ms 15000
+```
+
+## System architecture
+
+```mermaid
+flowchart TD
+    S["Patrol sweeps and eligible CI or Sonar findings"] --> A["Three Omega agents"]
+    A --> K["Node test runner and ordered.ts"]
+    K --> D["ddmin and control probes"]
+    D --> E{"Repair eligible, requested and configured?"}
+    E -->|Yes| T["Headless Tirion in a Git worktree with configured Vortex"]
+    E -->|No| N["Record diagnosis and abstain from repair"]
+    T --> O["Oracle guard and local test checks"]
+    O -->|Passed| G["SonarQube Cloud gate for the base SHA"]
+    O -->|Failed| N
+    G --> V["Verifier review with deterministic veto"]
+    V --> R["Run logs and morning report"]
+    N --> R
+```
+
+The [kernel](src/kernel/ddmin.ts) reduces the predecessor list while preserving failure. Mixed isolated outcomes and consistent standalone failures take separate paths. Missing reproduction or invalid controls prevent a confirmed polluter finding. A worktree separates edits but runs trusted code with the current user's OS permissions.
+
+## Five stages, three agents
+
+```mermaid
+flowchart TD
+    A["1 · Triage agent selects predecessors"] --> B["2 · Investigator reviews controlled experiments"]
+    B --> C["3 · Repair worker proposes a patch or records no change"]
+    C --> D["4 · Verifier agent reviews the result"]
+    H["Oracle, test and base gate decisions"] -->|Can veto approval| D
+    D --> E["5 · Recorder saves the outcome"]
+    A -.-> S[("SQLite stage checkpoints")]
+    B -.-> S
+    C -.-> S
+    D -.-> S
+    E -.-> S
+```
+
+- **Future AGI Omega 1.9.0** runs the [workflow](src/omega/workflow.ts) with `defineWorkflow`, `OmegaRuntime` and `AgentWorkflowRunner`. The checkpoint callback stores SDK state and application snapshots in `SqliteWorkflowRunStore`. The [agents](src/omega/agents.ts) collect trace metadata through `TraceSink`. See the [installed declarations](docs/verified-apis.md).
+- **Sonar Tirion** drafted early project components. The optional [repair adapter](src/adapters/tirion-adapter.ts) invokes `tirion --prompt <task> --cd <worktree> --timeout <seconds> --prompt-permission-mode fail-on-ask --format result-json`. Vortex requires local configuration. The default cache fixture has an empty write allowlist and cannot produce a Tirion patch.
+- **SonarQube Cloud** checks trusted builds through [CI](.github/workflows/sonar.yml). At runtime the [repair pipeline](src/adapters/repair-pipeline.ts) compares the analyzed revision with the incident's **base commit**. This does not scan an uncommitted patch. Review the diff and run fresh CI on the candidate before merging. Earlier fixes [disabled dependency lifecycle scripts in CI](https://github.com/AnanthKumar1810/wemakedevs-nightshift/commit/3c4d98f) and [made asynchronous suite registration explicit](https://github.com/AnanthKumar1810/wemakedevs-nightshift/commit/f066968).
+
+## Pull-the-plug recovery
+
+```mermaid
+sequenceDiagram
+    participant P as First Node process
+    participant S as SQLite
+    participant W as W05 test
+    participant R as Fresh Node process
+    P->>S: Commit triage and investigation checkpoints
+    P->>W: Checkpoint 2 saved
+    W->>P: SIGKILL
+    W->>R: Restart with the same store and run ID
+    R->>S: Load saved state
+    S-->>R: Stages 1 and 2 complete
+    Note over R: Skip triage and investigation
+    R->>S: Commit repair, verify and record
+    R-->>W: Completed with five checkpoints
+```
+
+[W05](tests/omega/workflow.test.ts) uses a real OS kill and controlled provider responses. It checks the persistent counters across processes. The quickstart uses SIGINT. Recovery covers committed stage boundaries with one worker per run. A crash during unfinished work can leave external effects requiring inspection.
+
+## Evidence for judges
+
+[Phase 5 build 23401b5](https://github.com/AnanthKumar1810/wemakedevs-nightshift/commit/23401b50442c4a16f88ac50b15dee160dc0a9e3c) passed 123 tests with zero failures or skips. The [hosted job](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/runs/51221756162/job/158213255935) recorded 99.71% line coverage and 97.13% branch coverage with c8. SonarQube reported a passing gate, 99.0% overall coverage and zero open security, reliability or maintainability issues for this revision. Recheck later revisions separately.
+
+| Qualifying patrol metric | Result | Evidence |
+| --- | --- | --- |
+| Wall and monotonic elapsed time | Pending | [Verification summary](runs/verification-summary.json) |
+| Log entries and human intervention | Pending | [JSONL](runs/night-shift.jsonl) |
+| Sweeps and workflow stages | Pending | [Verification summary](runs/verification-summary.json) |
+| Incidents, falsified hypotheses and verified patches | Pending | [Morning report](runs/morning-report.md) |
+
+After the patrol finishes, run `npm run verify-run -- --log runs/night-shift.jsonl`. Both clocks must span at least 21,600 seconds and every row must report zero intervention. The [verifier](src/report/verify-run.ts) checks for positive work duration and nonempty companion files. Also compare log rows, all five stages, probe counts and report totals. A passing summary alone cannot prove uninterrupted operation or live sponsor use.
 
 ## Overnight patrol
 
@@ -33,9 +143,17 @@ Use a fresh output directory per patrol. Open `morning-report.md` or `morning-re
 - For repairs, protect all tests, allow only production source directories and place `--store` outside the target checkout for private patch export. The gate covers the base commit. Review every diff and run fresh CI before merging.
 - Use `npm run nightshift -- resume --run-id INCIDENT_ID --store runs/night-shift.sqlite --repo PATH --output-dir runs` for a saved incident. Find the incident ID on the patrol investigation line. Keep the same checkout revision, trusted SQLite file and adjacent private .state directory. Manual recovery writes a separate resume-report folder. It does not extend the original timed shift. Use one worker per run. An interrupted, uncommitted operation may need manual cleanup.
 
-### AI tools disclosure
+### Ubuntu GPU launcher
 
-Sonar Tirion drafted the original classifier, handoff, experiment controller and contracts. Gemini contributed architecture and review guidance. Codex implemented the Phase 5 CLI, patrol, evidence checks, reports and tests. The runtime uses Future AGI Omega. The smoke demo does not establish live Tirion or Vortex use.
+With Node 24, Docker GPU passthrough, Tirion, AC power and an RTX 5050, review the [launcher](scripts/FalsifyShift-OMEN-Docker.sh) and run it once from a clean checkout matching origin/main. It configures Vortex, starts a local model container, checks the base gate, rehearses a live interruption and starts a 6.25-hour diagnostic patrol. It requires a private SonarQube token. Use a fresh checkout if earlier run files exist.
+
+```bash
+bash scripts/FalsifyShift-OMEN-Docker.sh "/path/to/Qwen3-4B-Q4_K_M.gguf"
+```
+
+## Development and attribution
+
+Sonar Tirion drafted the [classifier](docs/tirion-verdict.txt), [agent handoff](docs/tirion-crew.txt), [experiment controller](docs/tirion-experiment.txt) and initial contracts. Gemini contributed architecture and critique. Codex contributed implementation, SDK corrections, tests, CI wiring, patrol, reporting and documentation. The [development smoke record](evidence/fixture-smoke.json) covers an earlier two-agent experiment and six trials. It is separate from the timed patrol.
 
 ## Try the evidence checks
 
@@ -59,17 +177,6 @@ The cases in [evidence.test.ts](tests/evidence.test.ts) exercise [verdict.ts](sr
 | V11–V12 | Failure in both pair orders, empty experiment | Inconclusive, insufficient |
 
 A positive result describes a pattern. Establishing the mechanism still requires inspecting the state the two tests share. Each trial needs a clean process. Within a pair the tests must share state and the predecessor must pass.
-
-## Clean-Room Origin Note
-
-The project code, tests and traces in this repository were independently created for the WeMakeDevs Night Shift Hackathon (Dec 17–23, 2026). No code, tests, agents or execution records were copied from the previous Nightshift CI entry.
-
-## Build record
-
-Tirion with a local Qwen3 4B Instruct model drafted the classifier, agent handoff and initial experiment controller. Codex handled setup, SDK corrections, independent execution of both pair orders, review, fixture integration, automated tests and documentation. The development prompt is in [docs](docs/tirion-verdict.txt). Omega CLI 1.9.0 created the development scaffold. Phase 1 removed the unused echo starter and placeholder tools. Tirion drafted the Phase 1 contracts. Codex corrected required fields, migrated the tests and added coverage and scanner configuration.
-
-The crew has no permission to merge or execute third-party code.
-
 ## Reproduce the fixture independently
 
 Run these commands from the repository root. Each invocation starts a fresh Node process. Within one invocation the price lookup shares a cache keyed by SKU.
@@ -84,34 +191,3 @@ node fixtures/cache.mjs regular-price sale-price
 In F01 the regular price is correct alone. Loading the sale cache first makes the later lookup return 70 instead of 100. F02 checks an unrelated product. In F03 the target passes but the other test fails, which invalidates that control. F04 verifies that the adapter rejects invalid test selections before launching a process.
 
 The fixture is deliberately small, runs only bundled code and contains no external CI data. It cannot demonstrate overnight stability or performance on other projects.
-
-## Live Omega handoff on the bundled example
-
-Start a local llama.cpp server with a trusted Qwen3-4B-Instruct-2507 GGUF, then run the demo in a second terminal.
-
-```sh
-llama-server -m "$MODEL_GGUF" --host 127.0.0.1 --port 9931 --alias qwen3-4b-instruct --ctx-size 4096 --parallel 1 --jinja
-npm run demo
-```
-
-The demo sends a fixed fixture symptom and two possible predecessor IDs to a local model via Omega. The triage agent selects a candidate. A second Omega agent receives that selection and chooses whether to try the reverse pair first. The controller validates both choices before launching any test. Only the bundled fixture can run. Neither agent can run shell commands. Output includes the two run IDs and the measured test outcomes. A different candidate can lead to a different finding. Invalid model answers stop the demo.
-
-Agent decisions currently affect the candidate and order of experiments. Both pair orders are required to judge the result. The reviewer does not yet use live SonarQube evidence or perform adaptive narrowing. The main demo uses the Omega SDK directly.
-
-### Recorded development checks
-
-- [Two live Omega calls and six test launches](evidence/fixture-smoke.json) on the bundled cache example. Read sequenceLog entries 1–2 for the isolated target, 3–4 for the forward pair and 5–6 for the reverse control. This short local smoke test is separate from the competition shift.
-- [Pre-Phase 1 clean install results](evidence/checks.tap) contain 21 checks. V01–V12 cover the verdict, F01–F04 the runner and E01–E05 the experiments, including an invalid control and bad input.
-- The [Tirion crew prompt](docs/tirion-crew.txt) and [experiment prompt](docs/tirion-experiment.txt) document the requested first drafts. SDK corrections used RunOutput.id and separate spec and input arguments. The experiment draft initially reused one direction for both pairs, so review replaced it with independent executions.
-
-## Phase 1 contracts and coverage
-
-[Verified local APIs](docs/verified-apis.md) identifies the installed Omega declarations and records Tirion and Vortex status. [Seven strict Zod schemas](src/types/contracts.ts) define the shared payloads. [Contract tests](tests/contracts.test.ts) cover valid and invalid inputs.
-
-Run `npm run test:coverage` to execute the same Node tests under c8. The report at `coverage/lcov.info` includes all TypeScript source files, including those untouched by the tests. The automated suite does not require a model or a SonarQube token. D01–D02 substitute the Omega run responses for repeatability. D01 runs all six bundled fixture processes.
-
-### SonarQube Cloud
-
-[FalsifyShift on SonarQube Cloud](https://sonarcloud.io/project/information?id=AnanthKumar1810_wemakedevs-nightshift) uses organization `ananthkumar1810` and project `AnanthKumar1810_wemakedevs-nightshift`. Both keys are set in `sonar-project.properties`. Leave the optional GitHub variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY` unset to use these values. In CI, store `SONAR_TOKEN` only as a GitHub Actions secret. Use CI analysis for this project and keep the event quality gate unchanged.
-
-The workflow checks pushes and pull requests to `main`. It runs tests on fork and Dependabot pull requests without passing the scan credential. On trusted events it requires both keys, scans the source with LCOV and waits for the quality gate. A local coverage report does not establish a Cloud gate result.

@@ -1,5 +1,5 @@
 {
-  "name": "nightshift-ci",
+  "name": "falsifyshift",
   "private": true,
   "type": "module",
   "scripts": {

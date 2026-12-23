@@ -7,9 +7,11 @@ die(){ printf '%s\n' "$*" >&2; exit 1; }
 expected=$(git rev-parse --verify refs/remotes/origin/main) || die "Fetch origin/main before launching."
 [[ $(git rev-parse HEAD) == "$expected" ]] || die "Use the verified checkout $expected"
 git diff --quiet HEAD -- || die "Use a clean checkout."
+missing=()
 for tool in npm node systemd-inhibit tirion nvidia-smi python3 curl docker; do
-  command -v "$tool" >/dev/null || die "Missing $tool"
+  command -v "$tool" >/dev/null || missing+=("$tool")
 done
+(( ${#missing[@]} == 0 )) || die "Missing tools: ${missing[*]}"
 [[ $(node -p 'process.versions.node.split(".")[0]') == 24 ]] || die 'Use Node 24.'
 [[ -r ${1:-} && -f $1 ]] || die 'Provide the local Qwen3-4B Q4_K_M GGUF file as argument 1.'
 model=$(realpath "$1")
@@ -119,11 +121,5 @@ state=$(mktemp -d)
 printf 'Private recovery store %s/night-shift.sqlite\n' "$state"
 systemd-inhibit --what=idle:sleep:handle-lid-switch npm run nightshift -- start --repo . --targets fixtures/patrol.json --store "$state/night-shift.sqlite" --hours 6.25 --run-id qualify-20261223 --output-dir runs
 npm run verify-run -- --log runs/night-shift.jsonl
-node --input-type=module <<'JS'
-import fs from 'node:fs';
-const rows=fs.readFileSync('runs/night-shift.jsonl','utf8').trim().split('\n').map(line=>JSON.parse(line));
-for(const stage of ['triage','investigate','repair','verify','record']){
-  if(!rows.some(row=>row.phase===stage))throw Error('Missing workflow stage '+stage);
-}
-console.log('All five stages present. Review the evidence before submission.');
-JS
+curl -fsS --max-time 3 "$OMEGA_HEALTH_URL"
+node --import tsx scripts/check-live.mjs runs "$state/night-shift.sqlite" "$expected"

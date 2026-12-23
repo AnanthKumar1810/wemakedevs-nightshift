@@ -98,7 +98,7 @@ async function execute(cwd: string, files: string[], timeout: number) {
         Buffer.concat(chunks)
           .toString()
           .replaceAll(realpathSync(cwd) + sep, '<repo>/'),
-      ).replaceAll(/^( *#? *duration_ms):? [\d.]+$/gm, '$1'),
+      ).replaceAll(/^( *(?:# *)?duration_ms):? [\d.]+$/gm, '$1'),
     };
   } finally {
     clearTimeout(timer);

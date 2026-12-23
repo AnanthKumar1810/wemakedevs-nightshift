@@ -14,3 +14,4 @@ runs/pull-the-plug*
 !runs/morning-report.md
 !runs/morning-report.html
 !runs/verification-summary.json
+!runs/live-summary.json

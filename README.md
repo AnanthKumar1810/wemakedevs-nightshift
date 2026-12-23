@@ -213,3 +213,9 @@ node fixtures/cache.mjs regular-price sale-price
 In F01 the regular price is correct alone. Loading the sale cache first makes the later lookup return 70 instead of 100. F02 checks an unrelated product. In F03 the target passes but the other test fails, which invalidates that control. F04 verifies that the adapter rejects invalid test selections before launching a process.
 
 The fixture is deliberately small, runs only bundled code and contains no external CI data. It cannot demonstrate overnight stability or performance on other projects.
+
+### Verifying live evidence
+
+Run `node --import tsx scripts/probe-evidence.mjs` on a clean checkout to reproduce the four deterministic fixture diagnoses. This short check exercises real subprocesses independently of provider availability.
+
+The GPU launcher also runs [check-live.mjs](scripts/check-live.mjs) after the standard six-hour audit. It checks model health samples and requires one sale incident with matching SQLite checkpoints, a Tirion session, a positive Vortex result, approval and an identical exported patch. Only then does it write `runs/live-summary.json`. Keep SQLite, the private state directory and raw server logs local. Review reports for private information before publishing. These consistency checks cannot independently authenticate the provider.

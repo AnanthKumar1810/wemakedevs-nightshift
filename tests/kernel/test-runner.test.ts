@@ -128,3 +128,14 @@ test(
     assert.ok(!existsSync(join(dir, 'survived')));
   },
 );
+
+test('R09 large indented TAP output keeps stable duration normalization', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'tap-spacing-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'spacing.test.mjs'),
+    "import test from 'node:test';test('spacing',t=>t.diagnostic(' '.repeat(80000)+'data'));");
+  const run = () => runProbe({ workspaceRoot: dir, sequence: ['spacing.test.mjs'], probeType: 'ISO' });
+  const a = await run();
+  assert.ok(a.passed);
+  assert.equal(a.stdoutHash, (await run()).stdoutHash);
+});

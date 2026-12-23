@@ -7,7 +7,7 @@
 **Which test made checkout fail?**<br />
 Replay a failing Node.js suite, isolate the tests that changed the outcome and review the evidence before accepting a fix.
 
-[**Get started**](#get-started) · [Try recovery](#interrupt-and-resume) · [How it works](#how-it-works) · [Results](#validation-results) · [Run overnight](#overnight-patrol) · [Developer guide](#developer-guide)
+[**Quickstart**](#quickstart) · [Try recovery](#interrupt-and-resume) · [How it works](#how-it-works) · [Results](#validation-results) · [Run overnight](#overnight-patrol) · [Developer guide](#developer-guide)
 
 [![Quality checks](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/workflows/sonar.yml/badge.svg?branch=main)](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/workflows/sonar.yml)
 ![Node.js 24](https://img.shields.io/badge/Node.js-24-267254)
@@ -29,7 +29,7 @@ FalsifyShift repeats the failure, reverses the order and substitutes an unrelate
 
 The result tells you where to look. Compare the [cache writer](fixtures/order-bug-demo/02-cache-polluter.test.mjs), the [checkout assertion](fixtures/order-bug-demo/05-checkout.test.mjs) and the [shared state](fixtures/order-bug-demo/shared-state.mjs) before deciding whether the test or application needs a change.
 
-## Get started
+## Quickstart
 
 Use **Node.js 24, npm and Git on Linux**. Run only trusted tests. They execute with your operating system permissions.
 
@@ -66,7 +66,7 @@ The separate [probe record](evidence/validation-e6fb194/probes.json) contains **
 | Sale | 22 | An earlier discount affected a regular-price quote. |
 
 > [!IMPORTANT]
-> **Live validation is pending.** The six-hour patrol has not started. Local GPU inference, recovery with a live model and a Tirion patch with Vortex approval remain unverified.
+> **Timed patrol verification is pending.** `patrol-20261223` started at 18:16:17 IST on December 23, 2026. The last shared terminal snapshot showed 293 log entries at 18:59:27 IST, with local model health and SonarQube gate checks reporting `OK` and CI ingestion reporting `unavailable`. The six-hour mark falls after the published submission deadline. Final duration, uninterrupted execution and a Vortex-approved live repair remain unverified.
 
 ## Interrupt and resume
 
@@ -141,6 +141,23 @@ flowchart TD
     F --> K["Morning report"]
     J --> K
 ```
+
+### Checkpointed Omega workflow
+
+```mermaid
+flowchart TD
+    T["Triage"] --> I["Investigate"]
+    I --> R["Repair or abstain"]
+    R --> V["Verify or withhold approval"]
+    V --> F["Record"]
+    T -.-> S["SQLite checkpoints"]
+    I -.-> S
+    R -.-> S
+    V -.-> S
+    F -.-> S
+```
+
+Completed stages are checkpointed for recovery. The [workflow implementation](src/omega/workflow.ts) defines stage ordering and the [W05 recovery test](tests/omega/workflow.test.ts) checks restart behavior across processes.
 
 ### Reading a diagnosis
 

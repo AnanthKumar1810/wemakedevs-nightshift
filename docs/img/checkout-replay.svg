@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="title desc">
+<title id="title">Checkout replay results</title>
+<desc id="desc">After the initial failure, checkout passed alone, in reverse order and with a health check. It failed in all six replays after the cache test.</desc>
+<rect width="900" height="300" rx="18" fill="#0d1b30"/>
+<g font-family="system-ui, sans-serif" fill="#f1f5ff">
+<text x="34" y="42" font-size="22" font-weight="700">Checkout</text>
+<text x="865" y="41" font-size="16" text-anchor="end" fill="#b4c6de">1 initial failure  /  15 replay trials</text>
+<path d="M34 64H866" stroke="#334964"/>
+<text x="34" y="102" fill="#b4c6de" font-size="17" font-family="monospace">ISO</text><text x="124" y="102" font-size="20">Checkout alone</text>
+<rect x="463" y="86" width="31" height="14" rx="4" fill="#6fe6d3"/>
+<rect x="502" y="86" width="31" height="14" rx="4" fill="#6fe6d3"/>
+<rect x="541" y="86" width="31" height="14" rx="4" fill="#6fe6d3"/>
+<text x="865" y="102" text-anchor="end" fill="#6fe6d3" font-size="19" font-weight="600">3/3 PASS</text>
+<text x="34" y="155" fill="#b4c6de" font-size="17" font-family="monospace">ORD</text><text x="124" y="155" font-size="20">Cache → Checkout</text>
+<rect x="463" y="139" width="31" height="14" rx="4" fill="#ffb86b"/>
+<rect x="502" y="139" width="31" height="14" rx="4" fill="#ffb86b"/>
+<rect x="541" y="139" width="31" height="14" rx="4" fill="#ffb86b"/>
+<rect x="580" y="139" width="31" height="14" rx="4" fill="#ffb86b"/>
+<rect x="619" y="139" width="31" height="14" rx="4" fill="#ffb86b"/>
+<rect x="658" y="139" width="31" height="14" rx="4" fill="#ffb86b"/>
+<text x="865" y="155" text-anchor="end" fill="#ffb86b" font-size="19" font-weight="600">6/6 FAIL</text>
+<text x="34" y="208" fill="#b4c6de" font-size="17" font-family="monospace">REV</text><text x="124" y="208" font-size="20">Checkout → Cache</text>
+<rect x="463" y="192" width="31" height="14" rx="4" fill="#6fe6d3"/>
+<rect x="502" y="192" width="31" height="14" rx="4" fill="#6fe6d3"/>
+<rect x="541" y="192" width="31" height="14" rx="4" fill="#6fe6d3"/>
+<text x="865" y="208" text-anchor="end" fill="#6fe6d3" font-size="19" font-weight="600">3/3 PASS</text>
+<text x="34" y="261" fill="#b4c6de" font-size="17" font-family="monospace">CTRL</text><text x="124" y="261" font-size="20">Health check → Checkout</text>
+<rect x="463" y="245" width="31" height="14" rx="4" fill="#6fe6d3"/>
+<rect x="502" y="245" width="31" height="14" rx="4" fill="#6fe6d3"/>
+<rect x="541" y="245" width="31" height="14" rx="4" fill="#6fe6d3"/>
+<text x="865" y="261" text-anchor="end" fill="#6fe6d3" font-size="19" font-weight="600">3/3 PASS</text>
+</g></svg>

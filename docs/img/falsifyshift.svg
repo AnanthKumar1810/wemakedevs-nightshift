@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88" role="img" aria-label="FalsifyShift">
+  <rect x="2" y="2" width="84" height="84" rx="22" fill="#0d1b30" stroke="#334964" stroke-width="2"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <path d="M24 65V24H60M24 44H43" stroke="#6fe6d3"/>
+    <path d="M42 59L50 67L68 46" stroke="#f1f5ff"/>
+  </g>
+  <circle cx="61" cy="24" r="7" fill="#ffb86b"/>
+</svg>

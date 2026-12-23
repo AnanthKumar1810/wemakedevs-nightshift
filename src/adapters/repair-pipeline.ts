@@ -1,5 +1,14 @@
-import { randomUUID } from 'node:crypto';
-import { linkSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
+import {
+  existsSync,
+  linkSync,
+  lstatSync,
+  readFileSync,
+  realpathSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { z } from 'zod';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -22,6 +31,11 @@ import { matchesRevision, redactSecrets } from './sonar-client.js';
 
 export interface RepairInput extends Omit<RepairRequest, 'worktreePath' | 'prompt'> {
   repoRoot: string;
+  operationId?: string;
+  requireVortex?: boolean;
+  originalPrefix?: string[];
+  controlFile?: string;
+  regressionFiles?: string[];
   worktreeId?: string;
   baseRef?: string;
   diagnosis: Diagnosis;
@@ -47,7 +61,11 @@ function result(
 ) {
   return {
     repairResult: RepairResultSchema.parse({ ...extra, status, modifiedFiles }),
-    verificationVerdict: VerificationVerdictSchema.parse({ status: verdict, reasons, sonarGateStatus }),
+    verificationVerdict: VerificationVerdictSchema.parse({
+      status: verdict,
+      reasons,
+      sonarGateStatus,
+    }),
     patchContent,
   };
 }
@@ -61,12 +79,24 @@ function safeName(name: string) {
     .every((part) => /^[a-zA-Z0-9_.-]+$/.test(part) && !['.', '..', '.git'].includes(part));
 }
 function safeScope(input: RepairInput) {
-  const { protectedTestFiles: tests, allowedWritePrefixes, victimFile, diagnosis, trials = 2 } = input;
+  const {
+    protectedTestFiles: tests,
+    allowedWritePrefixes,
+    victimFile,
+    diagnosis,
+    trials = 2,
+  } = input;
   const dirs = allowedWritePrefixes.map((dir) => dir.replace(/\/$/, ''));
-  const required = [victimFile, ...diagnosis.polluterFiles];
+  const required = [
+    victimFile,
+    ...diagnosis.polluterFiles,
+    ...(input.originalPrefix ?? []),
+    ...(input.regressionFiles ?? []),
+    ...(input.controlFile === undefined ? [] : [input.controlFile]),
+  ];
   return (
     diagnosis.verdict === 'CONFIRMED_POLLUTER' &&
-    required.length > 1 &&
+    diagnosis.polluterFiles.length > 0 &&
     Number.isInteger(trials) &&
     trials >= 2 &&
     trials <= 3 &&
@@ -87,14 +117,27 @@ function promptFor(input: RepairInput) {
   ].join('\n');
 }
 
-function publish(path: string, root: string, patch: string) {
+function exportDirectory(path: string, root: string) {
   const parent = realpathSync(dirname(resolve(path)));
   const rel = relative(realpathSync(root), parent);
   if (rel !== '..' && !rel.startsWith('..' + sep)) throw Error('Unsafe export');
+  return parent;
+}
+
+function publish(path: string, root: string, patch: string, replay = false) {
+  const parent = exportDirectory(path, root);
   const tmp = join(parent, randomUUID() + '.tmp');
-  writeFileSync(tmp, patch, { flag: 'wx', mode: 0o600 });
+  writeFileSync(tmp, patch, { flag: 'wx', mode: 0o600, flush: true });
   try {
     linkSync(tmp, path);
+  } catch (error) {
+    if (
+      !replay ||
+      (error as NodeJS.ErrnoException).code !== 'EEXIST' ||
+      !lstatSync(path).isFile() ||
+      readFileSync(path, 'utf8') !== patch
+    )
+      throw error;
   } finally {
     unlinkSync(tmp);
   }
@@ -103,14 +146,27 @@ function publish(path: string, root: string, patch: string) {
 async function verifyTests(input: RepairInput, workspaceRoot: string) {
   const { victimFile, diagnosis, trials = 2 } = input;
   const files = diagnosis.polluterFiles;
-  const sequences = { ORD: [...files, victimFile], ISO: [victimFile], REV: [victimFile, ...files] };
-  for (const probeType of ['ORD', 'ISO', 'REV'] as const) {
+  const matrix: ['ORD' | 'ISO' | 'REV' | 'CTRL', string[]][] = [
+    ['ORD', [...files, victimFile]],
+    ['ISO', [victimFile]],
+    ['REV', [victimFile, ...files]],
+  ];
+  if (input.controlFile) matrix.push(['CTRL', [input.controlFile, victimFile]]);
+  if (input.originalPrefix?.length) matrix.push(['ORD', [...input.originalPrefix, victimFile]]);
+  // Each collateral test file gets a fresh process, so another file cannot mask its regression.
+  for (const file of input.regressionFiles ?? []) matrix.push(['ISO', [file]]);
+  if (input.regressionFiles?.length) matrix.push(['ORD', input.regressionFiles]);
+  const checked = new Set<string>();
+  for (const [probeType, sequence] of matrix) {
+    const key = JSON.stringify(sequence);
+    if (checked.has(key)) continue;
+    checked.add(key);
     for (let i = 0; i < trials; i++) {
       const probe = await runProbe({
         workspaceRoot,
         probeType,
-        victimFile,
-        sequence: sequences[probeType],
+        sequence,
+        victimFile: sequence.includes(victimFile) ? victimFile : sequence.at(-1),
         timeoutMs: input.probeTimeoutMs,
       });
       if (!probe.passed) return probeType + ' ' + probe.victimStatus;
@@ -120,7 +176,6 @@ async function verifyTests(input: RepairInput, workspaceRoot: string) {
 }
 
 async function gateFor(input: RepairInput, worktree: string) {
-  if (!input.sonarClient) return { passed: true, status: 'NOT_CONFIGURED' };
   const { stdout } = await promisify(execFile)('git', ['rev-parse', 'HEAD'], {
     cwd: worktree,
     timeout: 5000,
@@ -128,6 +183,7 @@ async function gateFor(input: RepairInput, worktree: string) {
   const revision = stdout.trim();
   if (input.expectedCommitSha !== undefined && !matchesRevision(input.expectedCommitSha, revision))
     return { passed: false, status: 'STALE_SHA_MISMATCH' };
+  if (!input.sonarClient) return { passed: true, status: 'NOT_CONFIGURED' };
   return input.sonarClient.fetchQualityGateStatus(revision);
 }
 
@@ -143,7 +199,25 @@ async function repair(input: RepairInput, worktreePath: string) {
     vortexEnv,
   });
   if (reply.status === 'POLICY_VIOLATION') return violation(['Tirion denied the operation']);
-  if (reply.status !== 'SUCCESS') return result(reply.status, 'ABSTAINED', ['Tirion did not complete']);
+  if (reply.status !== 'SUCCESS')
+    return result(reply.status, 'ABSTAINED', ['Tirion did not complete']);
+  if (input.requireVortex && reply.vortex_passed === undefined)
+    return result(
+      'NO_CHANGE',
+      'REJECTED_SONAR_GATE',
+      ['Candidate Vortex result missing'],
+      [],
+      'VORTEX_UNREPORTED',
+    );
+  if (reply.vortex_passed === false)
+    return result(
+      'NO_CHANGE',
+      'REJECTED_SONAR_GATE',
+      ['Candidate Vortex check failed'],
+      [],
+      'VORTEX_FAILED',
+      { vortexPassed: false },
+    );
   const inspect = () => verifyCandidateDiff(worktreePath, snapshot, allowedWritePrefixes);
   const diff = await inspect();
   const { modifiedFiles, unifiedDiff } = diff;
@@ -175,11 +249,81 @@ async function repair(input: RepairInput, worktreePath: string) {
     gate.status,
     {
       branchOrPatchPath: input.patchOutputPath,
-      tirionSessionId: reply.session_id,
+      tirionSessionId: reply.session_id ? clean(reply.session_id) : undefined,
       vortexPassed: reply.vortex_passed,
     },
     unifiedDiff,
   );
+}
+
+export class RepairPendingError extends Error {}
+
+const receipt = z.strictObject({
+  binding: z.string(),
+  checksum: z.string(),
+  repairResult: RepairResultSchema,
+  verificationVerdict: VerificationVerdictSchema,
+  patchContent: z.string().optional(),
+});
+
+// A claim is never stolen after a timeout. A lost Tirion response cannot safely be
+// distinguished from a still-running operation without provider-side idempotency.
+function reserve(input: RepairInput) {
+  if (!input.operationId) return;
+  const output = input.patchOutputPath;
+  if (!output || !input.expectedCommitSha) throw Error('Missing durable repair context');
+  const parent = exportDirectory(output, input.repoRoot);
+  const hash = (s: string) => createHash('sha256').update(s).digest('hex');
+  const claim = join(parent, '.' + hash(input.operationId) + '.claim');
+  const saved = claim + '.json';
+  const binding = hash(
+    JSON.stringify({
+      repo: realpathSync(input.repoRoot),
+      output,
+      operation: input.operationId,
+      sha: input.expectedCommitSha,
+      base: input.baseRef,
+      diagnosis: input.diagnosis,
+      victim: input.victimFile,
+      prefix: input.originalPrefix,
+      control: input.controlFile,
+      regressions: input.regressionFiles,
+      tests: input.protectedTestFiles,
+      allowed: input.allowedWritePrefixes,
+      gate: !!input.sonarClient,
+      trials: input.trials,
+      timeout: input.probeTimeoutMs,
+      requireVortex: input.requireVortex,
+      project: input.vortexEnv?.projectKey,
+      organization: input.vortexEnv?.organization,
+      server: input.vortexEnv?.serverUrl,
+      cloud: input.vortexEnv?.cloud,
+    }),
+  );
+  try {
+    writeFileSync(claim, binding, { flag: 'wx', mode: 0o600, flush: true });
+    return {
+      save: (outcome: ReturnType<typeof result>) =>
+        publish(
+          saved,
+          input.repoRoot,
+          JSON.stringify({ binding, checksum: hash(JSON.stringify(outcome)), ...outcome }),
+        ),
+    };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    if (!existsSync(saved))
+      throw new RepairPendingError(
+        'Repair already claimed. Reconcile the external action before retrying.',
+      );
+    if (!lstatSync(saved).isFile()) throw Error('Invalid repair receipt');
+    const previous = receipt.parse(JSON.parse(readFileSync(saved, 'utf8')));
+    if (previous.binding !== binding) throw Error('Repair context changed');
+    const { repairResult, verificationVerdict, patchContent } = previous;
+    const outcome = { repairResult, verificationVerdict, patchContent };
+    if (previous.checksum !== hash(JSON.stringify(outcome))) throw Error('Corrupt repair receipt');
+    return { previous: outcome };
+  }
 }
 
 export async function executeBoundedRepair(input: RepairInput) {
@@ -187,6 +331,13 @@ export async function executeBoundedRepair(input: RepairInput) {
     return result('NO_CHANGE', 'ABSTAINED', ['Ineligible diagnosis']);
   if (!safeScope(input)) return violation(['Invalid or overlapping write and test scope']);
   try {
+    const reservation = reserve(input);
+    if (reservation?.previous) {
+      const previous = reservation.previous;
+      if (previous.patchContent && input.patchOutputPath)
+        publish(input.patchOutputPath, input.repoRoot, previous.patchContent, true);
+      return previous;
+    }
     const tree = await createIsolatedWorktree(
       input.repoRoot,
       input.worktreeId ?? randomUUID(),
@@ -198,10 +349,13 @@ export async function executeBoundedRepair(input: RepairInput) {
     } finally {
       await removeIsolatedWorktree(input.repoRoot, tree);
     }
+    // Persist the verified result before the externally visible publication.
+    reservation?.save(outcome);
     if (outcome.patchContent && input.patchOutputPath)
       publish(input.patchOutputPath, input.repoRoot, outcome.patchContent);
     return outcome;
-  } catch {
+  } catch (error) {
+    if (error instanceof RepairPendingError) throw error;
     return result('UNAVAILABLE', 'ABSTAINED', ['Repair, cleanup or export failed']);
   }
 }

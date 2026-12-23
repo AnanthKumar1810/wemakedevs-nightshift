@@ -1,3 +1,4 @@
+import { discover } from '../patrol/targets.js';
 import { parseArgs } from 'node:util';
 import { join, resolve, dirname, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -42,6 +43,9 @@ function flags(args: string[]) {
       'min-seconds': str,
       out: str,
       targets: str,
+      'discover-control': str,
+      history: str,
+      'continue-from': str,
     },
   }).values;
 }
@@ -87,6 +91,7 @@ function target(root: string): SweepTarget {
   };
 }
 function suite(f: Flags, root: string) {
+  if (f['discover-control']) return [discover(root, f['discover-control'])];
   if (!f.targets) return [target(root)];
   const targets: SweepTarget[] = JSON.parse(readFileSync(f.targets, 'utf8'));
   return targets.map((t) => ({ ...t, workspaceRoot: resolve(root, t.workspaceRoot) }));
@@ -102,6 +107,8 @@ async function start(f: Flags, d: Dependencies, dir: string) {
       ...(d.services ?? services()),
       runId: f['run-id'] ?? randomUUID(),
       repoRoot: root,
+      historyPath: f.history,
+      continueFrom: f['continue-from'],
       outputDir: dir,
       storePath: f.store,
       targetDurationMs: Math.round(Number(f.hours ?? 6) * 3600000),
@@ -113,7 +120,9 @@ async function start(f: Flags, d: Dependencies, dir: string) {
       healthCheckUrl: process.env.OMEGA_HEALTH_URL,
     });
     if (summary.humanIntervention) return 130;
-    return summary.sweepsExecuted > 0 ? 0 : 1;
+    return summary.timeline.some((e) => e.phase === 'sweep' && /^(PASS$|FAIL )/.test(e.result))
+      ? 0
+      : 1;
   } finally {
     process.off('SIGINT', stop);
     process.off('SIGTERM', stop);

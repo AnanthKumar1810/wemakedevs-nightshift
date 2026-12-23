@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { realpathSync, statSync } from 'node:fs';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
 import { ProbeResultSchema, type ProbeResult } from '../types/contracts.js';
@@ -20,7 +20,8 @@ export function confined(root: string, name: string) {
   const base = realpathSync(root);
   const file = realpathSync(resolve(base, name));
   const path = relative(base, file);
-  if (isAbsolute(path) || path.startsWith('..') || !statSync(file).isFile()) throw Error('Unsafe file');
+  if (isAbsolute(path) || path.startsWith('..') || !statSync(file).isFile())
+    throw Error('Unsafe file');
   return file;
 }
 
@@ -92,7 +93,12 @@ async function execute(cwd: string, files: string[], timeout: number) {
       code,
       timedOut,
       truncated: bytes > limit,
-      tap: normalize(Buffer.concat(chunks).toString()),
+      // Compare the same assertion across different checkout directories.
+      tap: stripVTControlCharacters(
+        Buffer.concat(chunks)
+          .toString()
+          .replaceAll(realpathSync(cwd) + sep, '<repo>/'),
+      ).replaceAll(/^( *#? *duration_ms):? [\d.]+$/gm, '$1'),
     };
   } finally {
     clearTimeout(timer);
@@ -102,11 +108,29 @@ async function execute(cwd: string, files: string[], timeout: number) {
 
 export function parseTap(tap: string, sequence: string[]) {
   const rows = [...tap.matchAll(/^(not )?ok (\d+) - probe-(\d+)$/gm)];
+  const skippedFiles = new Set<string>();
+  const failures = new Map<string, string[]>();
+  let fileIndex = 0;
   const tests = [...tap.matchAll(/^ +((?:not )?ok) \d+ - (.*)$/gm)].map((m) => {
-    const details = tap.slice(m.index, m.index + m[0].length + 1024).split('\n      ...', 1)[0];
+    // TAP emits child results before their containing suite. Preserve every
+    // failed parent row and depth, including duplicate leaf names in nested suites.
+    while (rows[fileIndex] && rows[fileIndex].index! < m.index!) fileIndex++;
+    const file = sequence[fileIndex];
+    const depth = m[0].length - m[0].trimStart().length;
+    const offset = m.index! + m[0].length;
+    const end = tap.indexOf('\n' + ' '.repeat(depth + 2) + '...', offset);
+    const details = end === -1 ? '' : tap.slice(offset, end);
     const cancelled = /failureType: '(?:cancelledByParent|testAborted)'/.test(details);
     const timedOut = details.includes("failureType: 'testTimeoutFailure'");
     const skipped = cancelled || /# (SKIP|TODO)\b/i.test(m[2]);
+    if (skipped) skippedFiles.add(file);
+    if (file && m[1] === 'not ok' && !skipped && !timedOut) {
+      const entries = failures.get(file) ?? [];
+      const [stable, stack = ''] = details.split('\n' + ' '.repeat(depth + 2) + 'stack:', 2);
+      const source = stack.split('\n').find((line) => line.includes('<repo>/'));
+      entries.push(JSON.stringify([depth, m[2], stable, source]));
+      failures.set(file, entries);
+    }
     const passed = m[1] === 'ok' && !skipped && !timedOut;
     return { name: m[2], skipped, timedOut, passed, failed: !passed && !skipped && !timedOut };
   });
@@ -120,7 +144,17 @@ export function parseTap(tap: string, sequence: string[]) {
     tap.includes('\n1..' + sequence.length + '\n# tests ') &&
     /^# duration_ms\s*$/.test(tap.slice(tap.lastIndexOf('# duration_ms'))) &&
     tap.match(/^    1\.\.[1-9]\d*$/gm)?.length === sequence.length;
-  return { tests, skipped, complete, failed: sequence.filter((_, i) => rows[i]?.[1]) };
+  const failureFingerprints: Record<string, string> = Object.fromEntries(
+    [...failures].map(([file, entries]) => [file, hash(JSON.stringify([file, entries]))]),
+  );
+  return {
+    tests,
+    skipped,
+    complete,
+    failureFingerprints,
+    skippedFiles: [...skippedFiles],
+    failed: sequence.filter((_, i) => rows[i]?.[1]),
+  };
 }
 
 function statusOf(result: ProbeResult, valid: boolean) {
@@ -140,20 +174,29 @@ export async function runProbe(request: ProbeRequest) {
     !victim ||
     !sequence.includes(victim) ||
     new Set(files).size !== files.length ||
-    files.some((file) => !/\.test\.[cm]?js$/.test(file))
+    files.some((file) => !/\.test\.(?:[cm]?js|m?ts)$/.test(file))
   )
     throw Error('Invalid test sequence');
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2147483647)
     throw Error('Invalid timeout');
   const start = performance.now();
-  const { code, timedOut: deadline, truncated, tap } = await execute(workspaceRoot, files, timeoutMs);
-  const { tests, skipped, complete, failed } = parseTap(tap, sequence);
+  const {
+    code,
+    timedOut: deadline,
+    truncated,
+    tap,
+  } = await execute(workspaceRoot, files, timeoutMs);
+  const { tests, skipped, complete, failed, failureFingerprints, skippedFiles } = parseTap(
+    tap,
+    sequence,
+  );
   const timedOut = deadline || tests.some((test) => test.timedOut);
   const valid =
     complete &&
     !truncated &&
     !timedOut &&
     !skipped &&
+    failed.every((file) => !!failureFingerprints[file]) &&
     failed.every((file) => file === victim) &&
     code === Number(failed.length > 0);
   const result = ProbeResultSchema.parse({
@@ -163,10 +206,15 @@ export async function runProbe(request: ProbeRequest) {
     passed: valid && code === 0,
     timedOut,
     skipped,
-    stdoutHash: hash(tap),
+    stdoutHash: hash(normalize(tap)),
     durationMs: performance.now() - start,
   });
-  const errors = tap.split('\n').filter((line) => /^ +(?:error|code|expected|actual):/.test(line));
+  // Sweeps can isolate unrelated skips. Directed investigation and repair
+  // probes still fail closed on any skipped dependency or control.
+  const eligibleFailures =
+    complete && !timedOut && !truncated && code === 1 && (!skipped || skippedFiles.length > 0)
+      ? failed.filter((file) => failureFingerprints[file] && !skippedFiles.includes(file))
+      : [];
   const victimStatus = statusOf(result, valid);
   return {
     ...result,
@@ -175,6 +223,9 @@ export async function runProbe(request: ProbeRequest) {
     tests,
     truncated,
     failed,
-    failureFingerprint: valid && code === 1 ? hash(JSON.stringify([victim, errors])) : undefined,
+    skippedFiles,
+    eligibleFailures,
+    failureFingerprints,
+    failureFingerprint: valid && code === 1 ? failureFingerprints[victim] : undefined,
   };
 }

@@ -41,6 +41,7 @@ export type WorkflowOptions = Parameters<typeof diagnoseOrderDependency>[0] & {
     RepairInput,
     'diagnosis' | 'repoRoot' | 'victimFile' | 'expectedCommitSha' | 'baseRef'
   >;
+  beforeStage?: () => void;
   onStageCommitted?: (stageName: string) => void | Promise<void>;
 };
 const decisions = z.object({
@@ -79,6 +80,7 @@ function operations(
   const { incident, victimFile, candidatePredecessors, repairConfig } = o;
   return {
     async triage() {
+      o.beforeStage?.();
       const issues = await o.sonarClient
         ?.fetchOpenIssues()
         .catch(() => ({ status: 'SONAR_UNAVAILABLE', issues: [] }));
@@ -86,16 +88,18 @@ function operations(
       return state.triage.priority;
     },
     async investigate() {
+      o.beforeStage?.();
       const { selectedPredecessors } = TriageDecisionSchema.parse(state.triage);
       const { diagnosis, history } = await diagnoseOrderDependency({
         ...o,
-        candidatePredecessors: selectedPredecessors,
+        preferredPredecessors: selectedPredecessors,
       });
       state.diagnosis = diagnosis;
       state.investigator = await agents.investigate(diagnosis, history.length);
       return diagnosis.verdict;
     },
     async repair() {
+      o.beforeStage?.();
       const diagnosis = DiagnosisSchema.parse(state.diagnosis);
       if (diagnosis.repairEligible && state.investigator?.requestRepair && repairConfig) {
         Object.assign(
@@ -120,6 +124,7 @@ function operations(
       return RepairResultSchema.parse(state.repairResult).status;
     },
     async verify() {
+      o.beforeStage?.();
       state.verifierReview = await agents.verify(
         DiagnosisSchema.parse(state.diagnosis),
         RepairResultSchema.parse(state.repairResult),
@@ -128,6 +133,7 @@ function operations(
       return state.verifierReview.recommendedStatus;
     },
     async record() {
+      o.beforeStage?.();
       decisions.parse(state);
       return 'COMPLETED';
     },
@@ -147,6 +153,11 @@ function bindInput(o: WorkflowOptions) {
         protected: repairConfig?.protectedTestFiles,
         patch: repairConfig?.patchOutputPath,
         gate: !!repairConfig?.sonarClient,
+        regression: repairConfig?.regressionFiles,
+        operation: repairConfig?.operationId,
+        requireVortex: repairConfig?.requireVortex,
+        originalPrefix: repairConfig?.originalPrefix,
+        repairControl: repairConfig?.controlFile,
       }),
     )
     .digest('hex');
@@ -265,7 +276,11 @@ async function execute(
     journal: false,
   });
   const output = checkpoint
-    ? await runner.resume(workflow, input, { checkpoint, previousCheckpoints: [...checkpoints], runId })
+    ? await runner.resume(workflow, input, {
+        checkpoint,
+        previousCheckpoints: [...checkpoints],
+        runId,
+      })
     : await runner.run(workflow, input);
   if (output.status !== 'succeeded' || checkpoints.length !== stages.length)
     throw Error('Workflow did not complete');

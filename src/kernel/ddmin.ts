@@ -14,6 +14,7 @@ interface Investigation {
   victimFile: string;
   controlFile: string;
   candidatePredecessors: string[];
+  preferredPredecessors?: string[];
   runner?: (request: ProbeRequest) => Promise<Observation>;
   budget: { maxProbes: number; trialsPerCondition?: number; timeoutMs?: number };
 }
@@ -58,7 +59,11 @@ class Uncertain extends Error {}
 
 function measure(input: Investigation, history: Observation[]) {
   const { incident, runner = runProbe, budget, victimFile } = input;
-  let fingerprint: string | undefined;
+  // Legacy demo labels are descriptive only. Structured incident digests bind
+  // every failing replay (including the first) to the observed victim.
+  let fingerprint = /^[a-f0-9]{64}$/i.test(incident.failureFingerprint)
+    ? incident.failureFingerprint.toLowerCase()
+    : undefined;
   return async (probeType: ProbeResult['probeType'], sequence: string[]) => {
     if (history.length >= budget.maxProbes)
       throw new Uncertain('Probe budget exhausted during ' + probeType);
@@ -76,11 +81,14 @@ function measure(input: Investigation, history: Observation[]) {
       ),
     );
     history.push(obs);
-    if (parsed.probeType !== probeType || JSON.stringify(parsed.sequence) !== JSON.stringify(sequence))
+    if (
+      parsed.probeType !== probeType ||
+      JSON.stringify(parsed.sequence) !== JSON.stringify(sequence)
+    )
       throw new Uncertain('Mismatched observation');
     if (obs.skipped || obs.timedOut || valid === false || obs.exitCode !== Number(!obs.passed))
       throw new Uncertain(probeType + ' skipped, timed out or invalid');
-    if (!obs.passed && failureFingerprint) {
+    if (!obs.passed && (fingerprint || failureFingerprint)) {
       fingerprint ??= failureFingerprint;
       if (fingerprint !== failureFingerprint) throw new Uncertain('Different victim failure');
     }
@@ -109,7 +117,12 @@ function checkBudget({ budget, candidatePredecessors, victimFile, controlFile }:
 }
 
 export async function diagnoseOrderDependency(input: Investigation) {
-  const { incident, victimFile: victim, candidatePredecessors: prefix, controlFile: control } = input;
+  const {
+    incident,
+    victimFile: victim,
+    candidatePredecessors: prefix,
+    controlFile: control,
+  } = input;
   const hypotheses: Hypothesis[] = [
     { id: 'H1', kind: 'REGRESSION', claim: 'Fails consistently alone', status: 'PROPOSED' },
     {
@@ -153,19 +166,45 @@ export async function diagnoseOrderDependency(input: Investigation) {
     }
     const isolated = await passes('ISO', [victim]);
     if (!isolated) return finish('STANDALONE_FAILURE', 'Failed every isolated trial', 'REGRESSION');
-    if (isolated < trials) return finish('INTRINSIC_FLAKE', 'Mixed isolated trials', 'INTRINSIC_FLAKE');
+    if (isolated < trials)
+      return finish('INTRINSIC_FLAKE', 'Mixed isolated trials', 'INTRINSIC_FLAKE');
+    const room = () => input.budget.maxProbes - history.length;
+    const reproduces = async (part: string[]) => !(await passes('DDMIN', [...part, victim]));
     if (await passes('ORD', [...prefix, victim])) {
-      hypotheses[1].status = 'FALSIFIED';
+      // Leave-one-out checks can reveal a masking test, but cannot establish
+      // the original incident. Do not authorize repair from this signal.
+      for (const file of prefix) {
+        if (prefix.length < 2 || room() < trials) break;
+        if (await reproduces(prefix.filter((item) => item !== file)))
+          return finish(
+            'INCONCLUSIVE',
+            'Possible masking by ' + file + ': failure only after removal',
+          );
+      }
       return finish('INCONCLUSIVE', 'Full prefix did not reproduce failure');
     }
-    const minimal = await minimize(prefix, async (part) => !(await passes('DDMIN', [...part, victim])));
+    // AI can suggest a shortcut but cannot remove candidates from the baseline.
+    const preferred = prefix.filter((file) => input.preferredPredecessors?.includes(file));
+    const usePreferred =
+      preferred.length > 0 &&
+      preferred.length < prefix.length &&
+      room() >= 4 * trials &&
+      (await reproduces(preferred));
+    const minimal = await minimize(usePreferred ? preferred : prefix, reproduces);
     if (minimal.includes(control)) throw new Uncertain('Control overlaps polluters');
-    if (await passes('ORD', [...minimal, victim])) throw new Uncertain('Forward failure disappeared');
+    if (await passes('ORD', [...minimal, victim]))
+      throw new Uncertain('Forward failure disappeared');
     if (!(await passes('REV', [victim, ...minimal]))) throw new Uncertain('Reverse control failed');
     if (!(await passes('CTRL', [control, victim]))) throw new Uncertain('Negative control failed');
+    // Search for a disjoint alternative without promising exhaustive discovery.
+    let extra = '';
+    const rest = prefix.filter((file) => !minimal.includes(file) && file !== control);
+    if (rest.length && room() >= trials && (await reproduces(rest))) {
+      extra = '; disjoint failing sequence: ' + JSON.stringify(rest);
+    }
     return finish(
       'CONFIRMED_POLLUTER',
-      'ISO, REV and CTRL passed and minimal ORD failed in all ' + trials + ' trials each',
+      'ISO, REV and CTRL passed and minimal ORD failed in all ' + trials + ' trials each' + extra,
       'ORDER_DEPENDENCY',
       minimal,
     );

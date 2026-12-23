@@ -1,11 +1,20 @@
-import { openSync, closeSync, mkdirSync, writeFileSync, renameSync, constants } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import {
+  openSync,
+  closeSync,
+  mkdirSync,
+  writeFileSync,
+  renameSync,
+  unlinkSync,
+  constants,
+} from 'node:fs';
+import { createHash, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { RunLogEntrySchema, type RunLogEntry } from '../types/contracts.js';
 import type { WorkflowExecutionResult } from '../omega/workflow.js';
 import { redactSecrets } from '../adapters/sonar-client.js';
 
-export const credential = /(?:ghp_|squ_|sk-|github_pat_)[\w.-]+|Bearer[ \t]+(?!\[redacted\])[^\s"',}]+/i;
+export const credential =
+  /(?:ghp_|squ_|sk-|github_pat_)[\w.-]+|Bearer[ \t]+(?!\[redacted\])[^\s"',}]+/i;
 export function clean(value: string) {
   const keys = ['OMEGA_API_KEY', 'SONAR_TOKEN', 'TIRION_VORTEX_TOKEN', 'GITHUB_TOKEN'].map(
     (k) => process.env[k] ?? '',
@@ -22,11 +31,40 @@ export function escapeHtml(value: string) {
 }
 export function atomic(path: string, body: string) {
   const temp = path + '.' + randomUUID() + '.tmp';
-  writeFileSync(temp, body, { mode: 0o600, flag: 'wx' });
-  renameSync(temp, path);
+  const fd = openSync(temp, 'wx', 0o600);
+  try {
+    try {
+      writeFileSync(fd, body);
+    } finally {
+      closeSync(fd);
+    }
+    renameSync(temp, path);
+  } catch (error) {
+    try {
+      unlinkSync(temp);
+    } catch {
+      // Preserve the write failure even if the disk also refuses cleanup.
+    }
+    throw error;
+  }
 }
 export function ist(ms: number) {
   return new Date(ms + 19800000).toISOString().replace('Z', '+05:30');
+}
+export function humanLogLine(e: RunLogEntry) {
+  const line = `[${ist(Date.parse(e.utcTs)).slice(0, 19).replace('T', ' ')} IST | ${e.utcTs}] [seq=${e.seq}] [run=${e.runId}] [${e.phase}] [${e.agentId}] ${e.result} (${Math.round(e.durationMs)}ms) — ${e.action}`;
+  return line.replaceAll(/\p{Cc}/gu, ' ') + '\n';
+}
+
+// A consistency check for accidental mixing/truncation, not proof of authenticity.
+export function timelineDigest(rows: RunLogEntry[]) {
+  const hash = createHash('sha256');
+  for (const row of rows) hash.update(JSON.stringify(RunLogEntrySchema.parse(row))).update('\n');
+  return hash.digest('hex');
+}
+export function reportFooter(digest: string, body: string) {
+  const checksum = createHash('sha256').update(digest).update(body).digest('hex');
+  return '\n<!-- timeline ' + digest + ' report ' + checksum + ' -->\n';
 }
 export function appendRunLog(outputDir: string, entry: RunLogEntry, logBaseName = 'night-shift') {
   if (!/^[\w-]+$/.test(logBaseName)) throw Error('Invalid log name');
@@ -51,14 +89,18 @@ export function appendRunLog(outputDir: string, entry: RunLogEntry, logBaseName 
       closeSync(fd);
     }
   }
-  const line = `[${ist(Date.parse(e.utcTs)).slice(0, 19).replace('T', ' ')} IST | ${e.utcTs}] [seq=${e.seq}] [${e.phase}] [${e.agentId}] ${e.result} (${Math.round(e.durationMs)}ms) — ${e.action}`;
   append(base + '.jsonl', JSON.stringify(e) + '\n');
-  append(base + '.log', line.replaceAll(/\p{Cc}/gu, ' ') + '\n');
+  append(base + '.log', humanLogLine(e));
   return e;
 }
 export type Finding = Pick<
   WorkflowExecutionResult,
-  'triage' | 'diagnosis' | 'repairResult' | 'verificationVerdict' | 'verifierReview' | 'patchContent'
+  | 'triage'
+  | 'diagnosis'
+  | 'repairResult'
+  | 'verificationVerdict'
+  | 'verifierReview'
+  | 'patchContent'
 > & { probeCounts: Record<string, number>; testId: string };
 export interface Summary {
   runId: string;
@@ -80,6 +122,7 @@ function approved(i: Finding) {
     i.verificationVerdict.status === ok &&
     i.verifierReview.recommendedStatus === ok &&
     i.repairResult.status === 'PATCH_PRODUCED' &&
+    i.repairResult.vortexPassed !== false &&
     !!i.patchContent
   );
 }
@@ -123,9 +166,15 @@ function timeline(rows: RunLogEntry[]) {
     .map((k) => `<button data-filter="${h(k.toLowerCase())}">${h(k)}</button>`)
     .join('');
   return (
+    (rows.length > 500
+      ? '<p>Latest 500 of ' +
+        rows.length +
+        ' events. See night-shift.jsonl for the full history.</p>'
+      : '') +
     buttons +
     '<table><thead><tr><th>IST</th><th>Phase</th><th>Observation</th><th>ms</th></tr></thead><tbody>' +
     rows
+      .slice(-500)
       .map(
         (e) =>
           `<tr data-phase="${h(e.phase)}"><td>${h(e.istTs.slice(11, 19))}</td><td>${h(e.phase)}</td><td>${h(e.action)} · ${h(e.result)}</td><td>${h(String(Math.round(e.durationMs)))}</td></tr>`,
@@ -144,7 +193,9 @@ function markdown(i: Finding) {
     'Proposed · ' + i.triage.hypotheses.map((x) => x.claim).join(', '),
     'Falsified · ' + i.diagnosis.falsifiedHypotheses.map((x) => x.claim).join(', '),
     matrix.map((k) => k + ' ' + (i.probeCounts[k] ?? 0)).join(' / '),
-    approved(i) ? 'Review · ' + (i.repairResult.branchOrPatchPath ?? 'inline diff in HTML') : refusal(i),
+    approved(i)
+      ? 'Review · ' + (i.repairResult.branchOrPatchPath ?? 'inline diff in HTML')
+      : refusal(i),
   ]
     .map(h)
     .join('\n\n');
@@ -170,6 +221,12 @@ export function generateMorningReport(s: Summary, outputDir = 'runs') {
     ...stats.map(([k, v]) => '- ' + h(k) + ' · ' + h(String(v))),
     ...s.incidents.map(markdown),
   ].join('\n\n');
-  atomic(join(outputDir, 'morning-report.md'), md + '\n');
-  atomic(join(outputDir, 'morning-report.html'), html);
+  // Avoid hashing the full history on every intermediate cycle.
+  const final = s.timeline.at(-1);
+  const digest =
+    final?.phase === 'patrol' && final.action === 'finish'
+      ? timelineDigest(s.timeline)
+      : 'in-progress';
+  atomic(join(outputDir, 'morning-report.md'), md + reportFooter(digest, md));
+  atomic(join(outputDir, 'morning-report.html'), html + reportFooter(digest, html));
 }

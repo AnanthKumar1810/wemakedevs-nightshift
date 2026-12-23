@@ -1,0 +1,69 @@
+[
+  {
+    "id": "checkout",
+    "workspaceRoot": ".",
+    "testFiles": [
+      "fixtures/order-bug-demo/05-checkout.test.mjs",
+      "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
+    ],
+    "controlFile": "fixtures/order-bug-demo/01-health.test.mjs",
+    "allowedWritePrefixes": [],
+    "protectedTestFiles": [
+      "fixtures/order-bug-demo/05-checkout.test.mjs",
+      "fixtures/order-bug-demo/02-cache-polluter.test.mjs",
+      "fixtures/order-bug-demo/01-health.test.mjs"
+    ]
+  },
+  {
+    "id": "invoice",
+    "workspaceRoot": ".",
+    "testFiles": [
+      "fixtures/order-bug-demo/06-invoice.test.mjs",
+      "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+      "fixtures/order-bug-demo/04-rate-override.test.mjs"
+    ],
+    "controlFile": "fixtures/order-bug-demo/01-health.test.mjs",
+    "allowedWritePrefixes": [],
+    "protectedTestFiles": [
+      "fixtures/order-bug-demo/06-invoice.test.mjs",
+      "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+      "fixtures/order-bug-demo/04-rate-override.test.mjs",
+      "fixtures/order-bug-demo/01-health.test.mjs"
+    ]
+  },
+  {
+    "id": "standalone",
+    "workspaceRoot": ".",
+    "testFiles": [
+      "fixtures/order-bug-demo/07-standalone-broken.test.mjs",
+      "fixtures/order-bug-demo/03-flag-enable.test.mjs"
+    ],
+    "controlFile": "fixtures/order-bug-demo/01-health.test.mjs",
+    "allowedWritePrefixes": [],
+    "protectedTestFiles": [
+      "fixtures/order-bug-demo/07-standalone-broken.test.mjs",
+      "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+      "fixtures/order-bug-demo/01-health.test.mjs"
+    ]
+  },
+  {
+    "id": "sale",
+    "requireVortex": true,
+    "workspaceRoot": ".",
+    "testFiles": [
+      "fixtures/sale/price.test.mjs",
+      "fixtures/sale/discount.test.mjs",
+      "fixtures/sale/regular.test.mjs"
+    ],
+    "controlFile": "fixtures/order-bug-demo/01-health.test.mjs",
+    "allowedWritePrefixes": [
+      "fixtures/sale/src"
+    ],
+    "protectedTestFiles": [
+      "fixtures/sale/price.test.mjs",
+      "fixtures/sale/discount.test.mjs",
+      "fixtures/sale/regular.test.mjs",
+      "fixtures/order-bug-demo/01-health.test.mjs"
+    ]
+  }
+]

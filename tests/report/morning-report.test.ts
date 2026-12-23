@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import fs, { readFileSync, readdirSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { join } from 'node:path';
 import { temp, entry } from './support.js';
 import {
+  atomic,
   appendRunLog,
   escapeHtml,
   generateMorningReport,
@@ -115,4 +117,25 @@ test('L02 offline report, actual counts, withheld approvals and hostile markup',
   assert.doesNotMatch(html, /undefined|NaN|<script>alert|innerHTML|<script src/);
   assert.equal(escapeHtml('&<>"\''), '&amp;&lt;&gt;&quot;&#39;');
   assert.match(readFileSync(join(dir, 'morning-report.md'), 'utf8'), /REJECTED_ORACLE_VIOLATION/);
+});
+test('E22 ENOSPC mid-write leaves the prior checkpoint intact and cleans partial data', (t) => {
+  const dir = temp(t),
+    file = join(dir, 'checkpoint.json');
+  atomic(file, '{"seq":1}');
+  const original = fs.writeFileSync;
+  const write = t.mock.method(fs, 'writeFileSync', (fd: number) => {
+    original(fd, '{"seq":');
+    throw Object.assign(new Error('Disk full'), { code: 'ENOSPC' });
+  });
+  try {
+    syncBuiltinESMExports();
+    assert.throws(() => atomic(file, '{"seq":2}'), { code: 'ENOSPC' });
+  } finally {
+    write.mock.restore();
+    syncBuiltinESMExports();
+  }
+  assert.equal(readFileSync(file, 'utf8'), '{"seq":1}');
+  assert.deepEqual(readdirSync(dir), ['checkpoint.json']);
+  atomic(file, '{"seq":2}');
+  assert.equal(readFileSync(file, 'utf8'), '{"seq":2}');
 });

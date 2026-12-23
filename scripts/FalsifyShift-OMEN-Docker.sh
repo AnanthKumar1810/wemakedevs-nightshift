@@ -115,7 +115,9 @@ curl -fsS --max-time 3 "$OMEGA_HEALTH_URL"
 git diff --quiet HEAD -- || die 'Checkout changed during preflight.'
 [[ $(git rev-parse HEAD) == "$expected" ]] || die 'Revision changed during preflight.'
 TZ=Asia/Kolkata date '+Starting 6h15m patrol at %F %T IST'
-systemd-inhibit --what=idle:sleep:handle-lid-switch npm run nightshift -- start --repo . --hours 6.25 --run-id qualify-20261223 --output-dir runs
+state=$(mktemp -d)
+printf 'Private recovery store %s/night-shift.sqlite\n' "$state"
+systemd-inhibit --what=idle:sleep:handle-lid-switch npm run nightshift -- start --repo . --targets fixtures/patrol.json --store "$state/night-shift.sqlite" --hours 6.25 --run-id qualify-20261223 --output-dir runs
 npm run verify-run -- --log runs/night-shift.jsonl
 node --input-type=module <<'JS'
 import fs from 'node:fs';

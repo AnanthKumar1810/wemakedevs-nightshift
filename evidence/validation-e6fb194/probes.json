@@ -1,0 +1,770 @@
+{
+  "scope": "Node fixture probes only. No overnight, GPU, model or repair claim.",
+  "commitSha": "e6fb194f23899bf9cec6b1f29b75264ad242ed7d",
+  "node": "v24.24.0",
+  "startedAt": "2026-12-23T08:28:26.981Z",
+  "finishedAt": "2026-12-23T08:28:34.191Z",
+  "cases": [
+    {
+      "id": "checkout",
+      "testId": "fixtures/order-bug-demo/05-checkout.test.mjs",
+      "failureFingerprint": "2fd60038ce7ff1cdd2d1a7af9ea8a64617ba92623f23cd7287357eef972aa404",
+      "diagnosis": {
+        "incidentId": "checkout",
+        "verdict": "CONFIRMED_POLLUTER",
+        "polluterFiles": [
+          "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
+        ],
+        "falsifiedHypotheses": [
+          {
+            "id": "H1",
+            "kind": "REGRESSION",
+            "claim": "Fails consistently alone",
+            "status": "FALSIFIED"
+          },
+          {
+            "id": "H3",
+            "kind": "INTRINSIC_FLAKE",
+            "claim": "Mixed results in isolation",
+            "status": "FALSIFIED"
+          }
+        ],
+        "evidenceSummary": "ISO, REV and CTRL passed and minimal ORD failed in all 3 trials each",
+        "repairEligible": true
+      },
+      "observations": [
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/02-cache-polluter.test.mjs",
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "132715d53c7822d8d9009358de42fca79cc3123b60f73bbdb89ff4fee22a1b3a",
+          "durationMs": 174.99570799999992
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "fd588085fe5669d7de49ca8304362cc68a1a348ad1e06efbf1317ece7bb26fa9",
+          "durationMs": 160.67353400000002
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "fd588085fe5669d7de49ca8304362cc68a1a348ad1e06efbf1317ece7bb26fa9",
+          "durationMs": 117.81609300000036
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "fd588085fe5669d7de49ca8304362cc68a1a348ad1e06efbf1317ece7bb26fa9",
+          "durationMs": 118.293811
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/02-cache-polluter.test.mjs",
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "132715d53c7822d8d9009358de42fca79cc3123b60f73bbdb89ff4fee22a1b3a",
+          "durationMs": 134.64635400000043
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/02-cache-polluter.test.mjs",
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "132715d53c7822d8d9009358de42fca79cc3123b60f73bbdb89ff4fee22a1b3a",
+          "durationMs": 106.01819499999965
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/02-cache-polluter.test.mjs",
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "132715d53c7822d8d9009358de42fca79cc3123b60f73bbdb89ff4fee22a1b3a",
+          "durationMs": 113.84440300000006
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/02-cache-polluter.test.mjs",
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "132715d53c7822d8d9009358de42fca79cc3123b60f73bbdb89ff4fee22a1b3a",
+          "durationMs": 136.85357399999975
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/02-cache-polluter.test.mjs",
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "132715d53c7822d8d9009358de42fca79cc3123b60f73bbdb89ff4fee22a1b3a",
+          "durationMs": 166.58471499999996
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/02-cache-polluter.test.mjs",
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "132715d53c7822d8d9009358de42fca79cc3123b60f73bbdb89ff4fee22a1b3a",
+          "durationMs": 119.32639899999958
+        },
+        {
+          "probeType": "REV",
+          "sequence": [
+            "fixtures/order-bug-demo/05-checkout.test.mjs",
+            "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "504719fffef0ad9ce580a18784a66ea9b6e3088a64ae9baa7f5df117f98efede",
+          "durationMs": 107.1717009999993
+        },
+        {
+          "probeType": "REV",
+          "sequence": [
+            "fixtures/order-bug-demo/05-checkout.test.mjs",
+            "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "504719fffef0ad9ce580a18784a66ea9b6e3088a64ae9baa7f5df117f98efede",
+          "durationMs": 116.787601
+        },
+        {
+          "probeType": "REV",
+          "sequence": [
+            "fixtures/order-bug-demo/05-checkout.test.mjs",
+            "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "504719fffef0ad9ce580a18784a66ea9b6e3088a64ae9baa7f5df117f98efede",
+          "durationMs": 108.61999599999945
+        },
+        {
+          "probeType": "CTRL",
+          "sequence": [
+            "fixtures/order-bug-demo/01-health.test.mjs",
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "5807a2558cf966b94718fa3ae87cfa8ebe39b29bec79f5e6f4ec80f1d6f03910",
+          "durationMs": 167.17751599999974
+        },
+        {
+          "probeType": "CTRL",
+          "sequence": [
+            "fixtures/order-bug-demo/01-health.test.mjs",
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "5807a2558cf966b94718fa3ae87cfa8ebe39b29bec79f5e6f4ec80f1d6f03910",
+          "durationMs": 113.89012199999979
+        },
+        {
+          "probeType": "CTRL",
+          "sequence": [
+            "fixtures/order-bug-demo/01-health.test.mjs",
+            "fixtures/order-bug-demo/05-checkout.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "5807a2558cf966b94718fa3ae87cfa8ebe39b29bec79f5e6f4ec80f1d6f03910",
+          "durationMs": 109.48410599999988
+        }
+      ]
+    },
+    {
+      "id": "invoice",
+      "testId": "fixtures/order-bug-demo/06-invoice.test.mjs",
+      "failureFingerprint": "3e78d491d42680f55ba19e5a713d13a1b8306fd8a8e7cd719f208af97253893d",
+      "diagnosis": {
+        "incidentId": "invoice",
+        "verdict": "CONFIRMED_POLLUTER",
+        "polluterFiles": [
+          "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+          "fixtures/order-bug-demo/04-rate-override.test.mjs"
+        ],
+        "falsifiedHypotheses": [
+          {
+            "id": "H1",
+            "kind": "REGRESSION",
+            "claim": "Fails consistently alone",
+            "status": "FALSIFIED"
+          },
+          {
+            "id": "H3",
+            "kind": "INTRINSIC_FLAKE",
+            "claim": "Mixed results in isolation",
+            "status": "FALSIFIED"
+          }
+        ],
+        "evidenceSummary": "ISO, REV and CTRL passed and minimal ORD failed in all 3 trials each",
+        "repairEligible": true
+      },
+      "observations": [
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/04-rate-override.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "4611cc630ea8f86541a2f94a3ce161948e79f90c97a301e593225786307a2b8a",
+          "durationMs": 132.47661499999958
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "0ca6f26e954c1ed77761e36ae33cf8cdd31647945eed7a47624d0d1bba3618cc",
+          "durationMs": 100.10735399999976
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "0ca6f26e954c1ed77761e36ae33cf8cdd31647945eed7a47624d0d1bba3618cc",
+          "durationMs": 96.62373100000059
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "0ca6f26e954c1ed77761e36ae33cf8cdd31647945eed7a47624d0d1bba3618cc",
+          "durationMs": 100.29756600000019
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/04-rate-override.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "4611cc630ea8f86541a2f94a3ce161948e79f90c97a301e593225786307a2b8a",
+          "durationMs": 94.57885299999998
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/04-rate-override.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "4611cc630ea8f86541a2f94a3ce161948e79f90c97a301e593225786307a2b8a",
+          "durationMs": 127.93345899999986
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/04-rate-override.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "4611cc630ea8f86541a2f94a3ce161948e79f90c97a301e593225786307a2b8a",
+          "durationMs": 142.44265500000074
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "c3400db1da4678fc6285c23b36aaeee30b6cf2f0a973ccd38fa4e5cd1c8b0145",
+          "durationMs": 128.14842099999987
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "c3400db1da4678fc6285c23b36aaeee30b6cf2f0a973ccd38fa4e5cd1c8b0145",
+          "durationMs": 96.20660899999984
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "c3400db1da4678fc6285c23b36aaeee30b6cf2f0a973ccd38fa4e5cd1c8b0145",
+          "durationMs": 129.5369299999993
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/order-bug-demo/04-rate-override.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "892b2220262f43cd8071b85594b217c1dd8db359f8218df0690fc0bc1110fdc3",
+          "durationMs": 95.1666379999997
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/order-bug-demo/04-rate-override.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "892b2220262f43cd8071b85594b217c1dd8db359f8218df0690fc0bc1110fdc3",
+          "durationMs": 100.60167799999999
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/order-bug-demo/04-rate-override.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "892b2220262f43cd8071b85594b217c1dd8db359f8218df0690fc0bc1110fdc3",
+          "durationMs": 102.90038400000049
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/04-rate-override.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "4611cc630ea8f86541a2f94a3ce161948e79f90c97a301e593225786307a2b8a",
+          "durationMs": 120.07048799999939
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/04-rate-override.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "4611cc630ea8f86541a2f94a3ce161948e79f90c97a301e593225786307a2b8a",
+          "durationMs": 99.75369300000057
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/04-rate-override.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "4611cc630ea8f86541a2f94a3ce161948e79f90c97a301e593225786307a2b8a",
+          "durationMs": 99.8513299999995
+        },
+        {
+          "probeType": "REV",
+          "sequence": [
+            "fixtures/order-bug-demo/06-invoice.test.mjs",
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/04-rate-override.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "55d220686d1fa40de0efde68c4c89ce1ca4e3fe965acd46ad760e65a5a6d17d5",
+          "durationMs": 105.82472299999972
+        },
+        {
+          "probeType": "REV",
+          "sequence": [
+            "fixtures/order-bug-demo/06-invoice.test.mjs",
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/04-rate-override.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "55d220686d1fa40de0efde68c4c89ce1ca4e3fe965acd46ad760e65a5a6d17d5",
+          "durationMs": 113.81297199999972
+        },
+        {
+          "probeType": "REV",
+          "sequence": [
+            "fixtures/order-bug-demo/06-invoice.test.mjs",
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/04-rate-override.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "55d220686d1fa40de0efde68c4c89ce1ca4e3fe965acd46ad760e65a5a6d17d5",
+          "durationMs": 99.37614999999914
+        },
+        {
+          "probeType": "CTRL",
+          "sequence": [
+            "fixtures/order-bug-demo/01-health.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "c867140b5ed28f5fbf2a2e53c1034b536faca63e0c31a96d88944570868cef91",
+          "durationMs": 106.91251000000011
+        },
+        {
+          "probeType": "CTRL",
+          "sequence": [
+            "fixtures/order-bug-demo/01-health.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "c867140b5ed28f5fbf2a2e53c1034b536faca63e0c31a96d88944570868cef91",
+          "durationMs": 112.95254699999987
+        },
+        {
+          "probeType": "CTRL",
+          "sequence": [
+            "fixtures/order-bug-demo/01-health.test.mjs",
+            "fixtures/order-bug-demo/06-invoice.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "c867140b5ed28f5fbf2a2e53c1034b536faca63e0c31a96d88944570868cef91",
+          "durationMs": 93.67092000000048
+        }
+      ]
+    },
+    {
+      "id": "standalone",
+      "testId": "fixtures/order-bug-demo/07-standalone-broken.test.mjs",
+      "failureFingerprint": "745a209c963d644c129c7e63b1dea5045d6785a57f0f6193c28c47510fdde5a0",
+      "diagnosis": {
+        "incidentId": "standalone",
+        "verdict": "STANDALONE_FAILURE",
+        "polluterFiles": [],
+        "falsifiedHypotheses": [
+          {
+            "id": "H2",
+            "kind": "ORDER_DEPENDENCY",
+            "claim": "Fails only after a predecessor subset",
+            "status": "FALSIFIED"
+          },
+          {
+            "id": "H3",
+            "kind": "INTRINSIC_FLAKE",
+            "claim": "Mixed results in isolation",
+            "status": "FALSIFIED"
+          }
+        ],
+        "evidenceSummary": "Failed every isolated trial",
+        "repairEligible": false
+      },
+      "observations": [
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+            "fixtures/order-bug-demo/07-standalone-broken.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "5f61587534fe6af17edb72320350238b2d1887a91be617012a35e8ad71516446",
+          "durationMs": 101.91068900000027
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/order-bug-demo/07-standalone-broken.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "019ffa0d300b3c5add44669656c39daceab7c30d31a6aee85b240ebed396c8ba",
+          "durationMs": 94.81591899999967
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/order-bug-demo/07-standalone-broken.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "019ffa0d300b3c5add44669656c39daceab7c30d31a6aee85b240ebed396c8ba",
+          "durationMs": 155.99587099999917
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/order-bug-demo/07-standalone-broken.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "019ffa0d300b3c5add44669656c39daceab7c30d31a6aee85b240ebed396c8ba",
+          "durationMs": 101.24755600000026
+        }
+      ]
+    },
+    {
+      "id": "sale",
+      "testId": "fixtures/sale/price.test.mjs",
+      "failureFingerprint": "f61a043674da1c314a2560db73fea52eb93a765f40b80e573adb32648e7b0f95",
+      "diagnosis": {
+        "incidentId": "sale",
+        "verdict": "CONFIRMED_POLLUTER",
+        "polluterFiles": [
+          "fixtures/sale/discount.test.mjs"
+        ],
+        "falsifiedHypotheses": [
+          {
+            "id": "H1",
+            "kind": "REGRESSION",
+            "claim": "Fails consistently alone",
+            "status": "FALSIFIED"
+          },
+          {
+            "id": "H3",
+            "kind": "INTRINSIC_FLAKE",
+            "claim": "Mixed results in isolation",
+            "status": "FALSIFIED"
+          }
+        ],
+        "evidenceSummary": "ISO, REV and CTRL passed and minimal ORD failed in all 3 trials each",
+        "repairEligible": true
+      },
+      "observations": [
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/sale/discount.test.mjs",
+            "fixtures/sale/regular.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "c9b04f8a87c0e1238ec2a6451c4a85909b7f89259790661ad1f2c92a3bc415dd",
+          "durationMs": 98.45909800000118
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "a020de6a0ce62056120606f005ba7d246b276f42aa811fa6ad6fd133243fafe4",
+          "durationMs": 103.09118599999965
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "a020de6a0ce62056120606f005ba7d246b276f42aa811fa6ad6fd133243fafe4",
+          "durationMs": 96.16484499999933
+        },
+        {
+          "probeType": "ISO",
+          "sequence": [
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "a020de6a0ce62056120606f005ba7d246b276f42aa811fa6ad6fd133243fafe4",
+          "durationMs": 82.78262299999915
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/sale/discount.test.mjs",
+            "fixtures/sale/regular.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "c9b04f8a87c0e1238ec2a6451c4a85909b7f89259790661ad1f2c92a3bc415dd",
+          "durationMs": 89.07545199999913
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/sale/discount.test.mjs",
+            "fixtures/sale/regular.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "c9b04f8a87c0e1238ec2a6451c4a85909b7f89259790661ad1f2c92a3bc415dd",
+          "durationMs": 101.34939399999894
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/sale/discount.test.mjs",
+            "fixtures/sale/regular.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "c9b04f8a87c0e1238ec2a6451c4a85909b7f89259790661ad1f2c92a3bc415dd",
+          "durationMs": 97.55297000000064
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/sale/discount.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "cf8204f673a7357b0026ab3ac345116bd169302d17e552d3648673bb9cd2308b",
+          "durationMs": 108.92648700000063
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/sale/discount.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "cf8204f673a7357b0026ab3ac345116bd169302d17e552d3648673bb9cd2308b",
+          "durationMs": 107.93463899999915
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/sale/discount.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "cf8204f673a7357b0026ab3ac345116bd169302d17e552d3648673bb9cd2308b",
+          "durationMs": 80.2619680000007
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/sale/discount.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "cf8204f673a7357b0026ab3ac345116bd169302d17e552d3648673bb9cd2308b",
+          "durationMs": 91.6771090000002
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/sale/discount.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "cf8204f673a7357b0026ab3ac345116bd169302d17e552d3648673bb9cd2308b",
+          "durationMs": 105.60441499999979
+        },
+        {
+          "probeType": "ORD",
+          "sequence": [
+            "fixtures/sale/discount.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "FAIL",
+          "stdoutHash": "cf8204f673a7357b0026ab3ac345116bd169302d17e552d3648673bb9cd2308b",
+          "durationMs": 92.99847799999952
+        },
+        {
+          "probeType": "REV",
+          "sequence": [
+            "fixtures/sale/price.test.mjs",
+            "fixtures/sale/discount.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "8c1b06275294eccd095841db31ee98d232e11087a802ce543429b18704345b2d",
+          "durationMs": 105.8671919999997
+        },
+        {
+          "probeType": "REV",
+          "sequence": [
+            "fixtures/sale/price.test.mjs",
+            "fixtures/sale/discount.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "8c1b06275294eccd095841db31ee98d232e11087a802ce543429b18704345b2d",
+          "durationMs": 95.24144999999953
+        },
+        {
+          "probeType": "REV",
+          "sequence": [
+            "fixtures/sale/price.test.mjs",
+            "fixtures/sale/discount.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "8c1b06275294eccd095841db31ee98d232e11087a802ce543429b18704345b2d",
+          "durationMs": 98.71367600000121
+        },
+        {
+          "probeType": "CTRL",
+          "sequence": [
+            "fixtures/order-bug-demo/01-health.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "d840edc98322832ef23d93b1921ccbffc165e5e46f1004acdc6689023071fa33",
+          "durationMs": 100.50350600000093
+        },
+        {
+          "probeType": "CTRL",
+          "sequence": [
+            "fixtures/order-bug-demo/01-health.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "d840edc98322832ef23d93b1921ccbffc165e5e46f1004acdc6689023071fa33",
+          "durationMs": 108.46373499999936
+        },
+        {
+          "probeType": "CTRL",
+          "sequence": [
+            "fixtures/order-bug-demo/01-health.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "d840edc98322832ef23d93b1921ccbffc165e5e46f1004acdc6689023071fa33",
+          "durationMs": 95.01523900000029
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/sale/regular.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "ce85d89e20c84c8c209032fb7449fdc48a34b3f224dd87b3a95748fc85a64928",
+          "durationMs": 102.68793000000005
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/sale/regular.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "ce85d89e20c84c8c209032fb7449fdc48a34b3f224dd87b3a95748fc85a64928",
+          "durationMs": 113.85329400000046
+        },
+        {
+          "probeType": "DDMIN",
+          "sequence": [
+            "fixtures/sale/regular.test.mjs",
+            "fixtures/sale/price.test.mjs"
+          ],
+          "victimStatus": "PASS",
+          "stdoutHash": "ce85d89e20c84c8c209032fb7449fdc48a34b3f224dd87b3a95748fc85a64928",
+          "durationMs": 113.16915399999925
+        }
+      ]
+    }
+  ]
+}

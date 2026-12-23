@@ -1,12 +1,16 @@
 # FalsifyShift
 
-**A falsification-first autonomous overnight CI investigator for Node.js tests.**
+**Find which earlier Node.js test makes a passing test fail.**
 
-A checkout test fails in the suite and passes on its own. Which earlier test changed the result? FalsifyShift replays both orders, narrows the failing sequence and runs an unrelated control. In the morning, you can inspect the evidence before deciding what to fix.
+Checkout expects a price of 100. It gets 70 when a previous test leaves a discount in the cache. FalsifyShift replays the failure, narrows down the preceding tests and checks whether reversing the order or using an unrelated test changes the result. When the evidence supports a repair, it can prepare a patch for human review.
 
-[SonarQube Cloud](https://sonarcloud.io/dashboard?id=AnanthKumar1810_wemakedevs-nightshift&branch=main) · [Hosted tests](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/runs/51221756162) · [Run log](runs/night-shift.log) · [Morning report](runs/morning-report.html) · [MIT](LICENSE)
+[Quickstart](#judge-quickstart) · [Validation results](#evidence-for-judges) · [Architecture](#system-architecture) · [Overnight setup](#overnight-patrol) · [MIT license](LICENSE)
 
-> **[PENDING 6H RUN]** The run links above are reserved for the completed patrol. Until those artifacts are published, use the offline demonstration below.
+**Verified on [e6fb194](https://github.com/AnanthKumar1810/wemakedevs-nightshift/commit/e6fb194f23899bf9cec6b1f29b75264ad242ed7d)**
+
+[156 tests passed](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/runs/51286726959) · [64 Node observations](evidence/validation-e6fb194/probes.json) · [SonarQube gate passed](evidence/validation-e6fb194/sonar.json)
+
+> **Live validation pending.** The six-hour patrol has not started. GPU inference, live model recovery and a Tirion repair with Vortex approval remain unverified.
 
 ### Clean-room origin
 
@@ -14,7 +18,20 @@ The team independently created the code, tests and traces for the WeMakeDevs Nig
 
 ## Judge quickstart
 
-Use Node.js 24, npm and Git on Linux. From a trusted checkout, install once with `npm ci --ignore-scripts`. The following rehearsal needs no credentials. Keep the same terminal open so both invocations use the same temporary directory.
+Use Node.js 24, npm and Git on Linux. Run these commands in a trusted environment. The tests execute with your account's permissions.
+
+```bash
+git clone https://github.com/AnanthKumar1810/wemakedevs-nightshift.git
+cd wemakedevs-nightshift
+npm ci --ignore-scripts
+node --import tsx scripts/probe-evidence.mjs
+```
+
+The command prints JSON for four bundled scenarios. Expect three confirmed order dependencies and one standalone failure. The command needs no model or credentials.
+
+### Interrupt and resume an investigation
+
+Keep the same terminal open so both invocations use the same temporary directory.
 
 ```bash
 DEMO_DIR=$(mktemp -d)
@@ -112,14 +129,18 @@ sequenceDiagram
 
 ## Evidence for judges
 
-[Phase 5 build 23401b5](https://github.com/AnanthKumar1810/wemakedevs-nightshift/commit/23401b50442c4a16f88ac50b15dee160dc0a9e3c) passed 123 tests with zero failures or skips. The [hosted job](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/runs/51221756162/job/158213255935) recorded 99.71% line coverage and 97.13% branch coverage with c8. SonarQube reported a passing gate, 99.0% overall coverage and zero open security, reliability or maintainability issues for this revision. Recheck later revisions separately.
+The [validation record](evidence/validation-e6fb194/README.md) covers the source at `e6fb194`. All 156 automated tests passed locally with zero failures or skips. [GitHub Actions](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/runs/51286726959) passed type checking, tests, coverage checks and the cloud scan. The [SonarQube response](evidence/validation-e6fb194/sonar.json) matched that commit and reported zero open issues.
 
-| Qualifying patrol metric | Result | Evidence |
-| --- | --- | --- |
-| Wall and monotonic elapsed time | Pending | [Verification summary](runs/verification-summary.json) |
-| Log entries and human intervention | Pending | [JSONL](runs/night-shift.jsonl) |
-| Sweeps and workflow stages | Pending | [Verification summary](runs/verification-summary.json) |
-| Incidents, falsified hypotheses and verified patches | Pending | [Morning report](runs/morning-report.md) |
+The automated suite uses test doubles for some external services. A separate [probe run](evidence/validation-e6fb194/probes.json) executed 64 real Node subprocesses without model or repair calls. Each count includes the initial sweep and replay trials.
+
+| Fixture | Observations | What the probes established |
+| --- | ---: | --- |
+| Checkout | 16 | The checkout failed after the cache test and passed alone. |
+| Invoice | 22 | The feature flag and rate override had to run together to reproduce the failure. |
+| Standalone | 4 | The test failed even in isolation. |
+| Sale | 22 | Applying a discount affected a later regular-price quote. |
+
+### What qualifies as an overnight run
 
 After the patrol finishes, run `npm run verify-run -- --log runs/night-shift.jsonl`. Both clocks must span at least 21,600 seconds and every row must report zero intervention. The [verifier](src/report/verify-run.ts) requires a start and completion, successful or failing sweeps, consistent clocks, matching log lines and reports bound to the same timeline. Failed sweeps in investigation mode also require a completed workflow record. Local policy allows at most five minutes between work observations and 30 seconds of clock divergence. Recreate older reports with a fresh patrol. Also compare log rows, all five stages, probe counts and report totals. A passing summary alone cannot prove uninterrupted operation or live sponsor use.
 
@@ -139,7 +160,7 @@ Use a fresh output directory per patrol. Open `morning-report.md` or `morning-re
 
 - `OMEGA_BASE_URL` defaults to `http://127.0.0.1:8080/v1`. Set `OMEGA_MODEL` (default `qwen3-4b`), optional `OMEGA_API_KEY` and optional `OMEGA_HEALTH_URL` for the live server.
 - Keep `SONAR_TOKEN` in the process environment or CI secrets. The client checks the configured FalsifyShift project against the checkout SHA. Install and authenticate Tirion separately. The repair adapter receives `TIRION_VORTEX_TOKEN`, `TIRION_VORTEX_ORGANIZATION`, `TIRION_VORTEX_PROJECT`, `TIRION_VORTEX_SERVER_URL` and `TIRION_VORTEX_CLOUD` (eu or us). Never check in credentials.
-- Supply `--repo PATH --targets suites.json` for trusted Node test files. Each target in the JSON array declares `id`, `workspaceRoot` relative to the repo, `testFiles`, `controlFile`, `protectedTestFiles` and `allowedWritePrefixes`. Use repository-relative paths ending in .test.js, .test.mjs .test.cjs, .test.ts or .test.mts for tests. Native TypeScript must work with Node 24 type stripping. Keep the control independent. Only allowlisted test files can become CI or Sonar investigation targets. Other issues provide context.
+- Supply `--repo PATH --targets suites.json` for trusted Node test files. Each target in the JSON array declares `id`, `workspaceRoot` relative to the repo, `testFiles`, `controlFile`, `protectedTestFiles` and `allowedWritePrefixes`. Use repository-relative paths ending in `.test.js`, `.test.mjs`, `.test.cjs`, `.test.ts` or `.test.mts` for tests. Native TypeScript must work with Node 24 type stripping. Keep the control independent. Only allowlisted test files can become CI or Sonar investigation targets. Other issues provide context.
 - For repairs, protect all tests, allow only production source directories and place `--store` outside the target checkout for private patch export. The gate covers the base commit. Review every diff and run fresh CI before merging.
 - Use `npm run nightshift -- resume --run-id INCIDENT_ID --store runs/night-shift.sqlite --repo PATH --output-dir runs` for a saved incident. Find the incident ID on the patrol investigation line. Keep the same checkout revision, trusted SQLite file and adjacent private .state directory. Manual recovery writes a separate resume-report folder. It does not extend the original timed shift. Use one worker per run. An interrupted, uncommitted operation may need manual cleanup.
 
@@ -199,6 +220,7 @@ The cases in [evidence.test.ts](tests/evidence.test.ts) exercise [verdict.ts](sr
 | V11–V12 | Failure in both pair orders, empty experiment | Inconclusive, insufficient |
 
 A positive result describes a pattern. Establishing the mechanism still requires inspecting the state the two tests share. Each trial needs a clean process. Within a pair the tests must share state and the predecessor must pass.
+
 ## Reproduce the fixture independently
 
 Run these commands from the repository root. Each invocation starts a fresh Node process. Within one invocation the price lookup shares a cache keyed by SKU.

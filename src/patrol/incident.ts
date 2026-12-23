@@ -25,7 +25,7 @@ export interface Services {
   vortexEnv?: RepairRequest['vortexEnv'];
 }
 export function revision(root: string) {
-  return execFileSync('git', ['rev-parse', 'HEAD'], {
+  return execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], {
     cwd: root,
     encoding: 'utf8',
     timeout: 5000,

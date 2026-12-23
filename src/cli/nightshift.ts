@@ -153,7 +153,7 @@ const offline: ModelProvider = {
 function freshDemo(dir: string, id: string, stub: boolean): Job {
   const root = mkdtempSync(join(dir, 'pull-the-plug-temp-'));
   cpSync(folder, join(root, folder), { recursive: true });
-  const git = (...args: string[]) => execFileSync('git', args, { cwd: root });
+  const git = (...args: string[]) => execFileSync('/usr/bin/git', args, { cwd: root });
   git('init', '-q', '-b', 'main');
   git('add', '.');
   git('-c', 'user.name=Demo', '-c', 'user.email=demo@example.org', 'commit', '-qm', 'Fixture');

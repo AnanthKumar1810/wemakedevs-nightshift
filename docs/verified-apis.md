@@ -71,3 +71,9 @@ Vortex
 Vortex is off in the settings for this folder
   next: set it up with `tirion vortex setup --server <URL> --project <KEY>`
 ```
+
+## Phase 3 CLI flags
+
+Local Tirion 0.6.0.998 rejects top-level `--json` (exit 2). For a single aggregate JSON response, use `--prompt <PROMPT> --cd <DIR> --timeout <SECONDS> --prompt-permission-mode fail-on-ask --format result-json`. The installed binary accepted this combination with `--help`. Both `vortex status --json` and `ci failures --json` are listed in their subcommand help. The local disabled status appears in `data.phase`.
+
+An offline smoke test with the real CLI and a simulated loopback provider returned `outcome: {"status":"completed"}`, with `session_id`, `final_text`, and `usage` at the root. The adapter normalizes this nested outcome and also accepts a string outcome. Vortex was disabled during the test.

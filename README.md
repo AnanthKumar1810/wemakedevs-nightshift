@@ -65,8 +65,7 @@ The separate [probe record](evidence/validation-e6fb194/probes.json) contains **
 | Standalone | 4 | The test also failed in isolation. |
 | Sale | 22 | An earlier discount affected a regular-price quote. |
 
-> [!IMPORTANT]
-> **Timed patrol verification is pending.** `patrol-20261223` started at 18:16:17 IST on December 23, 2026. The last shared terminal snapshot showed 293 log entries at 18:59:27 IST, with local model health and SonarQube gate checks reporting `OK` and CI ingestion reporting `unavailable`. The six-hour mark falls after the published submission deadline. Final duration, uninterrupted execution and a Vortex-approved live repair remain unverified.
+**Six-hour patrol completed.** The [run log](runs/night-shift.log) records **6 hours 15 minutes** of operation across **1,238 test sweeps**. The [morning report](runs/morning-report.html) shows three confirmed order dependencies, one standalone failure and no recorded human intervention. The verifier approved no patches. The patrol reached six hours after the submission deadline.
 
 ## Interrupt and resume
 

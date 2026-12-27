@@ -1,0 +1,34 @@
+[
+  {
+    "choice": "no hint",
+    "probes": 18,
+    "outcome": "CONFIRMED_POLLUTER",
+    "files": [
+      "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
+    ]
+  },
+  {
+    "choice": "fixtures/order-bug-demo/03-flag-enable.test.mjs",
+    "probes": 20,
+    "outcome": "CONFIRMED_POLLUTER",
+    "files": [
+      "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
+    ]
+  },
+  {
+    "choice": "fixtures/order-bug-demo/02-cache-polluter.test.mjs",
+    "probes": 14,
+    "outcome": "CONFIRMED_POLLUTER",
+    "files": [
+      "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
+    ]
+  },
+  {
+    "choice": "fixtures/order-bug-demo/04-rate-override.test.mjs",
+    "probes": 20,
+    "outcome": "CONFIRMED_POLLUTER",
+    "files": [
+      "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
+    ]
+  }
+]

@@ -9,13 +9,27 @@ Replay a failing Node.js suite, isolate the tests that changed the outcome and r
 
 [**Quickstart**](#quickstart) · [Try recovery](#interrupt-and-resume) · [How it works](#how-it-works) · [Results](#validation-results) · [Run overnight](#overnight-patrol) · [Developer guide](#developer-guide)
 
-[![Quality checks](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/workflows/sonar.yml/badge.svg?branch=main)](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/workflows/sonar.yml)
+[![Main branch quality checks](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/workflows/sonar.yml/badge.svg?branch=main)](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/workflows/sonar.yml)
 ![Node.js 24](https://img.shields.io/badge/Node.js-24-267254)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
 ![Omega 1.9.0](https://img.shields.io/badge/Omega-1.9.0-0b7668)
 [![MIT license](https://img.shields.io/badge/License-MIT-475569)](LICENSE)
 
 </div>
+
+## ForgeHacks review
+
+[Local Qwen run](evidence/forgehacks/local-model.json) · [Reproduce the evidence](docs/forgehacks.md) · [32-case results](evidence/forgehacks/position.json) · [Checkout comparison](evidence/forgehacks/checkout.json)
+
+A checkout test passes on its own. Three earlier tests could have changed the result.
+The triage agent suggests a suspect. The runner measures what actually happened.
+Expand **Agent suggestions** and **Inspect recorded probes** in the generated HTML to compare
+the suggestion with the observations. The offline walkthrough uses scripted suggestions.
+For a real CPU model or an Omega-compatible server, follow the [review guide](docs/forgehacks.md).
+
+On the checkout fixture a correct single-file hint took **14 probes**, an incorrect one took **20**,
+and unguided reduction took **18**. All four paths isolated the same file. These are controlled
+comparisons of possible choices. They do not establish a general speedup.
 
 ## The problem
 
@@ -34,7 +48,7 @@ The result tells you where to look. Compare the [cache writer](fixtures/order-bu
 Use **Node.js 24, npm and Git on Linux**. Run only trusted tests. They execute with your operating system permissions.
 
 ```bash
-git clone https://github.com/AnanthKumar1810/wemakedevs-nightshift.git
+git clone --branch forgehacks/evidence-review https://github.com/AnanthKumar1810/wemakedevs-nightshift.git
 cd wemakedevs-nightshift
 npm ci --ignore-scripts
 node --import tsx scripts/probe-evidence.mjs
@@ -65,7 +79,7 @@ The separate [probe record](evidence/validation-e6fb194/probes.json) contains **
 | Standalone | 4 | The test also failed in isolation. |
 | Sale | 22 | An earlier discount affected a regular-price quote. |
 
-**Six-hour patrol completed.** The [run log](runs/night-shift.log) records **6 hours 15 minutes** of operation across **1,238 test sweeps**. The [morning report](runs/morning-report.html) shows three confirmed order dependencies, one standalone failure and no recorded human intervention. The verifier approved no patches. The patrol reached six hours after the submission deadline.
+**Six-hour patrol completed.** The [run log](runs/night-shift.log) records **6 hours 15 minutes** of operation across **1,238 test sweeps**. The [morning report](runs/morning-report.html) shows three confirmed order dependencies, one standalone failure and no recorded human intervention. The verifier approved no patches. The patrol reached six hours after the Night Shift deadline. Its CI source was unavailable and the final Sonar revision was stale. The eight alternatives in the historical report are predefined kernel categories across four incidents. The revised report labels agent suggestions separately.
 
 ## Interrupt and resume
 

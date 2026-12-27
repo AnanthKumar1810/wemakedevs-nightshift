@@ -1,0 +1,133 @@
+{
+  "model": "Qwen2.5-1.5B-Instruct Q4_K_M",
+  "mode": "CPU, schema-constrained generation, controlled checkout fixture",
+  "interrupt": "SIGKILL after checkpoint 2",
+  "decisions": {
+    "triage": {
+      "priority": "MEDIUM",
+      "selectedPredecessors": [
+        "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
+      ],
+      "hypotheses": [
+        {
+          "id": "H1",
+          "kind": "ORDER_DEPENDENCY",
+          "claim": "The failure is due to an order dependency issue in the original order.",
+          "status": "PROPOSED"
+        },
+        {
+          "id": "H2",
+          "kind": "REGRESSION",
+          "claim": "The failure is due to a regression in the original order.",
+          "status": "PROPOSED"
+        }
+      ],
+      "rationale": "The failure is likely due to an order dependency issue in the original order, as evidenced by the failure fingerprint 'cache-order-demo'. The regression hypothesis is also proposed as it could explain the observed discrepancy in the original order."
+    },
+    "investigator": {
+      "rootCauseExplanation": "The incident involves a confirmed polluter with specific files and a falsified alternative hypothesis. The polluter's files are isolated and tested in two trials, with ISO, REV, and CTRL passing while ORD fails. The falsified alternatives are H1 and H3, which claim that the polluter fails consistently alone and in isolation, respectively. The evidence summary indicates that the polluter's files passed in all trials, except for ORD, which failed. The repair is eligible for the polluter.",
+      "requestRepair": true,
+      "repairGuidance": "A bounded source repair is required for the polluter. The source should be reviewed and any identified issues should be addressed to ensure the polluter's files pass in all trials."
+    },
+    "verifier": {
+      "recommendedStatus": "ABSTAINED",
+      "additionalConcerns": [
+        "Repair disabled or missing required write scope, integration or revision checks"
+      ],
+      "morningHeadline": "Abstain if unsafe",
+      "nextHumanAction": "Review deterministic checks and identify semantic risks"
+    }
+  },
+  "stages": [
+    {
+      "seq": 1,
+      "utcTs": "2026-12-27T06:24:31.386Z",
+      "istTs": "2026-12-27T11:54:31.386+05:30",
+      "monotonicMs": 108496.39194,
+      "runId": "local-gguf",
+      "phase": "triage",
+      "agentId": "falsifyshift-triage",
+      "incidentId": "local-gguf",
+      "action": "triage",
+      "result": "MEDIUM",
+      "durationMs": 108455.97639899999,
+      "checkpointId": "workflow_checkpoint_c925eec1-a201-42c5-9303-aec782ba0df9",
+      "humanIntervention": true
+    },
+    {
+      "seq": 2,
+      "utcTs": "2026-12-27T06:25:45.660Z",
+      "istTs": "2026-12-27T11:55:45.660+05:30",
+      "monotonicMs": 182770.375259,
+      "runId": "local-gguf",
+      "phase": "investigate",
+      "agentId": "falsifyshift-investigator",
+      "incidentId": "local-gguf",
+      "action": "investigate",
+      "result": "CONFIRMED_POLLUTER",
+      "durationMs": 74049.421974,
+      "checkpointId": "workflow_checkpoint_d8a1ce0d-3044-4d43-b949-47c31455cb77",
+      "humanIntervention": true
+    },
+    {
+      "seq": 3,
+      "utcTs": "2026-12-27T06:26:13.929Z",
+      "istTs": "2026-12-27T11:56:13.929+05:30",
+      "monotonicMs": 182939.13962,
+      "runId": "local-gguf",
+      "phase": "repair",
+      "agentId": "bounded-repair",
+      "incidentId": "local-gguf",
+      "action": "repair",
+      "result": "NO_CHANGE",
+      "durationMs": 147.33865199999855,
+      "checkpointId": "workflow_checkpoint_56aa7eb9-06df-4734-9be7-05a08a86927f",
+      "humanIntervention": true
+    },
+    {
+      "seq": 4,
+      "utcTs": "2026-12-27T06:26:44.588Z",
+      "istTs": "2026-12-27T11:56:44.588+05:30",
+      "monotonicMs": 213598.129517,
+      "runId": "local-gguf",
+      "phase": "verify",
+      "agentId": "falsifyshift-verifier",
+      "incidentId": "local-gguf",
+      "action": "verify",
+      "result": "ABSTAINED",
+      "durationMs": 30646.496138000002,
+      "checkpointId": "workflow_checkpoint_352edf5c-0c9b-40fe-b4a2-417def054d35",
+      "humanIntervention": true
+    },
+    {
+      "seq": 5,
+      "utcTs": "2026-12-27T06:26:44.915Z",
+      "istTs": "2026-12-27T11:56:44.915+05:30",
+      "monotonicMs": 213925.294171,
+      "runId": "local-gguf",
+      "phase": "record",
+      "agentId": "recorder",
+      "incidentId": "local-gguf",
+      "action": "record",
+      "result": "COMPLETED",
+      "durationMs": 319.41166599999997,
+      "checkpointId": "workflow_checkpoint_592507fd-d75b-4f32-b3de-a2bab5110748",
+      "humanIntervention": true
+    }
+  ],
+  "completion": {
+    "resumed": true,
+    "skippedStages": [
+      "triage",
+      "investigate"
+    ],
+    "executedStages": [
+      "repair",
+      "verify",
+      "record"
+    ],
+    "verdict": "CONFIRMED_POLLUTER",
+    "review": "ABSTAINED",
+    "status": "COMPLETED"
+  }
+}

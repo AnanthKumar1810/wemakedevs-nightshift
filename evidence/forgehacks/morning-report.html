@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FalsifyShift · local-gguf</title><style>*{box-sizing:border-box}body{background:#101920;color:#ecf3f5;font:16px/1.55 system-ui;max-width:1050px;margin:auto;padding:4vw;overflow-wrap:anywhere}header,article{background:#192831;border-radius:16px;padding:20px;margin:12px 0}header{border-top:4px solid #69dfc1}h1,h2,b,caption{color:#80e2cf}h2{margin-top:2em}del{color:#f3b598}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px}strong{display:block;font-size:1.2em}table{width:100%;text-align:left;border-collapse:collapse}td,th{border-bottom:1px solid #38505d;padding:7px}button{background:#b4efe5;border:0;border-radius:6px;padding:9px;margin:3px;cursor:pointer}pre{white-space:pre-wrap}.hidden{display:none}summary{cursor:pointer;color:#9cead9;padding:10px 0}details[open]{border-left:2px solid #508979;padding-left:12px}summary:focus-visible{outline:2px solid #f3b598}button:hover,button:focus-visible{background:white}button[aria-pressed=true]{background:#f3b598}h1{font-size:clamp(1.45rem,4vw,2.3rem);line-height:1.2;margin:.3em 0}h2{font-weight:600;font-size:1.35rem}h3{font:600 1rem ui-monospace,monospace}header p{font:13px/1.65 ui-monospace,monospace;color:#aac4cc}.stats>div{background:#101920;padding:12px;border-radius:8px;font-size:.85rem;color:#b7ccd2}.stats strong{font-variant-numeric:tabular-nums;color:white}caption{text-align:left;font-size:.85rem}small{font-size:.85rem;color:#b7ccd2}td{font-size:.88rem;font-variant-numeric:tabular-nums}article table{table-layout:fixed}tr[data-phase] td:first-child{white-space:nowrap}@media(max-width:540px){body{padding:12px}header,article{padding:12px}.stats{grid-template-columns:1fr 1fr;gap:6px}td,th{font-size:.75rem;padding:4px}}</style><body><header><small>MORNING REPORT &nbsp; / &nbsp; TEST ORDER INVESTIGATION</small><h1>FalsifyShift · local-gguf</h1><p>2026-12-27T06:24:31.386Z · 2026-12-27T06:26:44.915Z · https://sonarcloud.io/dashboard?id=AnanthKumar1810_wemakedevs-nightshift</p><div class="stats"><div>Elapsed<strong>0h 3m 33s</strong></div><div>Sweeps<strong>0</strong></div><div>Incidents<strong>1</strong></div><div>Kernel alternatives ruled out<strong>2</strong></div><div>Verified patches<strong>0</strong></div><div>Rejected / abstained<strong>1</strong></div><div>Sonar gate<strong>NOT_CHECKED</strong></div><div>Recoveries<strong>1</strong></div><div>Human intervention<strong>true</strong></div></div></header>
+ <h2>What I Saved You From Blaming</h2><article><small>Injected provider · MEDIUM</small>
+    <h3>fixtures/order-bug-demo/05-checkout.test.mjs · CONFIRMED_POLLUTER</h3>
+    <strong>fixtures/order-bug-demo/02-cache-polluter.test.mjs</strong><p>ISO, REV and CTRL passed and minimal ORD failed in all 2 trials each</p>
+    <p><b>Kernel alternatives ruled out in these trials</b><br><del>Fails consistently alone</del> · <del>Mixed results in isolation</del></p>
+    <details><summary>Agent suggestions · individual claims remain unverified</summary>
+    <p>Priority candidates · fixtures/order-bug-demo/02-cache-polluter.test.mjs</p>
+    <p>The failure is likely due to an order dependency issue in the original order, as evidenced by the failure fingerprint &#39;cache-order-demo&#39;. The regression hypothesis is also proposed as it could explain the observed discrepancy in the original order.</p><ol><li><b>A1 · ORDER_DEPENDENCY</b> The failure is due to an order dependency issue in the original order.
+      <br><small>Related observations · P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14</small></li><li><b>A2 · REGRESSION</b> The failure is due to a regression in the original order.
+      <br><small>Related observations · P1, P2</small></li></ol>
+    
+    <p>Investigator · The incident involves a confirmed polluter with specific files and a falsified alternative hypothesis. The polluter&#39;s files are isolated and tested in two trials, with ISO, REV, and CTRL passing while ORD fails. The falsified alternatives are H1 and H3, which claim that the polluter fails consistently alone and in isolation, respectively. The evidence summary indicates that the polluter&#39;s files passed in all trials, except for ORD, which failed. The repair is eligible for the polluter.</p>
+    <p>Verifier · ABSTAINED · Review deterministic checks and identify semantic risks</p></details>
+    <table><caption>Diagnostic probe counts</caption><tr><th>ISO</th><th>ORD</th><th>DDMIN</th><th>REV</th><th>CTRL</th></tr>
+    <tr><td>2</td><td>4</td><td>4</td><td>2</td><td>2</td></tr></table>
+    <small>ISO alone · ORD ordered · DDMIN subset · REV victim first · CTRL unrelated test</small>
+    <details><summary>Inspect 14 recorded probes</summary>
+    <table><thead><tr><th>ID</th><th>Experiment</th><th>Execution order</th><th>Outcome</th></tr></thead><tbody><tr><td>P1</td><td>Run alone</td>
+     <td>fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>PASS · 440 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:32.667Z<br>Output hash · fd588085fe5669d7de49ca8304362cc68a1a348ad1e06efbf1317ece7bb26fa9
+     <br>Failure fingerprint · none</details></td></tr><tr><td>P2</td><td>Run alone</td>
+     <td>fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>PASS · 232 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:33.030Z<br>Output hash · fd588085fe5669d7de49ca8304362cc68a1a348ad1e06efbf1317ece7bb26fa9
+     <br>Failure fingerprint · none</details></td></tr><tr><td>P3</td><td>Original or reduced order</td>
+     <td>fixtures/order-bug-demo/03-flag-enable.test.mjs → fixtures/order-bug-demo/02-cache-polluter.test.mjs → fixtures/order-bug-demo/04-rate-override.test.mjs → fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>FAIL · 158 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:33.337Z<br>Output hash · 38fd946b61a4f922396e412b63866f4af071605acb2bc8bcc056a672b3783f4a
+     <br>Failure fingerprint · 2fd60038ce7ff1cdd2d1a7af9ea8a64617ba92623f23cd7287357eef972aa404</details></td></tr><tr><td>P4</td><td>Original or reduced order</td>
+     <td>fixtures/order-bug-demo/03-flag-enable.test.mjs → fixtures/order-bug-demo/02-cache-polluter.test.mjs → fixtures/order-bug-demo/04-rate-override.test.mjs → fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>FAIL · 217 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:33.761Z<br>Output hash · 38fd946b61a4f922396e412b63866f4af071605acb2bc8bcc056a672b3783f4a
+     <br>Failure fingerprint · 2fd60038ce7ff1cdd2d1a7af9ea8a64617ba92623f23cd7287357eef972aa404</details></td></tr><tr><td>P5</td><td>Test a subset</td>
+     <td>fixtures/order-bug-demo/02-cache-polluter.test.mjs → fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>FAIL · 127 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:34.020Z<br>Output hash · bede6dc4112cc67bad5b3bc94083b50f6d41456c216b8251d233a049a22448b5
+     <br>Failure fingerprint · 2fd60038ce7ff1cdd2d1a7af9ea8a64617ba92623f23cd7287357eef972aa404</details></td></tr><tr><td>P6</td><td>Test a subset</td>
+     <td>fixtures/order-bug-demo/02-cache-polluter.test.mjs → fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>FAIL · 167 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:34.378Z<br>Output hash · bede6dc4112cc67bad5b3bc94083b50f6d41456c216b8251d233a049a22448b5
+     <br>Failure fingerprint · 2fd60038ce7ff1cdd2d1a7af9ea8a64617ba92623f23cd7287357eef972aa404</details></td></tr><tr><td>P7</td><td>Original or reduced order</td>
+     <td>fixtures/order-bug-demo/02-cache-polluter.test.mjs → fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>FAIL · 710 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:35.313Z<br>Output hash · bede6dc4112cc67bad5b3bc94083b50f6d41456c216b8251d233a049a22448b5
+     <br>Failure fingerprint · 2fd60038ce7ff1cdd2d1a7af9ea8a64617ba92623f23cd7287357eef972aa404</details></td></tr><tr><td>P8</td><td>Original or reduced order</td>
+     <td>fixtures/order-bug-demo/02-cache-polluter.test.mjs → fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>FAIL · 297 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:35.882Z<br>Output hash · bede6dc4112cc67bad5b3bc94083b50f6d41456c216b8251d233a049a22448b5
+     <br>Failure fingerprint · 2fd60038ce7ff1cdd2d1a7af9ea8a64617ba92623f23cd7287357eef972aa404</details></td></tr><tr><td>P9</td><td>Victim first</td>
+     <td>fixtures/order-bug-demo/05-checkout.test.mjs → fixtures/order-bug-demo/02-cache-polluter.test.mjs</td>
+     <td>PASS · 670 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:36.789Z<br>Output hash · 504719fffef0ad9ce580a18784a66ea9b6e3088a64ae9baa7f5df117f98efede
+     <br>Failure fingerprint · none</details></td></tr><tr><td>P10</td><td>Victim first</td>
+     <td>fixtures/order-bug-demo/05-checkout.test.mjs → fixtures/order-bug-demo/02-cache-polluter.test.mjs</td>
+     <td>PASS · 737 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:37.752Z<br>Output hash · 504719fffef0ad9ce580a18784a66ea9b6e3088a64ae9baa7f5df117f98efede
+     <br>Failure fingerprint · none</details></td></tr><tr><td>P11</td><td>Unrelated predecessor</td>
+     <td>fixtures/order-bug-demo/01-health.test.mjs → fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>PASS · 541 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:38.557Z<br>Output hash · 5807a2558cf966b94718fa3ae87cfa8ebe39b29bec79f5e6f4ec80f1d6f03910
+     <br>Failure fingerprint · none</details></td></tr><tr><td>P12</td><td>Unrelated predecessor</td>
+     <td>fixtures/order-bug-demo/01-health.test.mjs → fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>PASS · 207 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:39.137Z<br>Output hash · 5807a2558cf966b94718fa3ae87cfa8ebe39b29bec79f5e6f4ec80f1d6f03910
+     <br>Failure fingerprint · none</details></td></tr><tr><td>P13</td><td>Test a subset</td>
+     <td>fixtures/order-bug-demo/03-flag-enable.test.mjs → fixtures/order-bug-demo/04-rate-override.test.mjs → fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>PASS · 901 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:40.144Z<br>Output hash · 35a006c49f664181684e11c387900b71268b9b09d93e642b39664e5084611a0b
+     <br>Failure fingerprint · none</details></td></tr><tr><td>P14</td><td>Test a subset</td>
+     <td>fixtures/order-bug-demo/03-flag-enable.test.mjs → fixtures/order-bug-demo/04-rate-override.test.mjs → fixtures/order-bug-demo/05-checkout.test.mjs</td>
+     <td>PASS · 648 ms
+     <details><summary>Trace</summary>2026-12-27T06:24:41.036Z<br>Output hash · 35a006c49f664181684e11c387900b71268b9b09d93e642b39664e5084611a0b
+     <br>Failure fingerprint · none</details></td></tr></tbody></table></details></article>
+ <h2>Ready for Your Morning Coffee Review</h2>No verified patches.
+ <h2>What I Refused to Guess or Merge</h2><article>fixtures/order-bug-demo/05-checkout.test.mjs · CONFIRMED_POLLUTER · NO_CHANGE · checks ABSTAINED · review ABSTAINED · Repair disabled or missing required write scope, integration or revision checks Review deterministic checks and identify semantic risks</article>
+ <h2>Overnight Timeline</h2><p><a style="color:#9cead9" href="morning-report.md" download>Download report (Markdown)</a></p><button data-filter="all">All</button><button data-filter="triage">Triage</button><button data-filter="investigate">Investigate</button><button data-filter="repair">Repair</button><button data-filter="verify">Verify</button><button data-filter="patrol">Patrol</button><table><thead><tr><th>IST</th><th>Phase</th><th>Observation</th><th>ms</th></tr></thead><tbody><tr data-phase="triage"><td>11:54:31</td><td>triage</td><td>triage · MEDIUM</td><td>108456</td></tr><tr data-phase="investigate"><td>11:55:45</td><td>investigate</td><td>investigate · CONFIRMED_POLLUTER</td><td>74049</td></tr><tr data-phase="repair"><td>11:56:13</td><td>repair</td><td>repair · NO_CHANGE</td><td>147</td></tr><tr data-phase="verify"><td>11:56:44</td><td>verify</td><td>verify · ABSTAINED</td><td>30646</td></tr><tr data-phase="record"><td>11:56:44</td><td>record</td><td>record · COMPLETED</td><td>319</td></tr></tbody></table><script>for(const b of document.querySelectorAll('button'))b.onclick=()=>{for(const button of document.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button===b));for(const row of document.querySelectorAll('[data-phase]'))row.classList.toggle('hidden',b.dataset.filter!=='all'&&b.dataset.filter!==row.dataset.phase)}</script></body></html>
+<!-- timeline in-progress report 740314bdc87582ddc33cbf652dad94a3d5fc8d8809f3acfb437328f1368e3589 -->

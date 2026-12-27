@@ -41,11 +41,16 @@ function endpoint(value: string) {
 }
 export function createOmegaProvider(options: ProviderOptions = {}) {
   const env = options.env ?? process.env;
-  const baseUrl = options.baseUrl ?? env.OMEGA_BASE_URL ?? 'http://127.0.0.1:8080/v1';
+  const baseUrl =
+    options.baseUrl ??
+    env.FALSIFYSHIFT_BASE_URL ??
+    env.OMEGA_BASE_URL ??
+    'http://127.0.0.1:8080/v1';
   const local = endpoint(baseUrl);
-  const model = options.model ?? env.OMEGA_MODEL ?? 'qwen3-4b';
+  const model = options.model ?? env.FALSIFYSHIFT_MODEL ?? env.OMEGA_MODEL ?? 'qwen3-4b';
   const timeoutMs = options.timeoutMs ?? 60000;
-  const key = options.apiKey ?? env.OMEGA_API_KEY;
+  const key =
+    options.apiKey ?? (env.FALSIFYSHIFT_BASE_URL ? env.FALSIFYSHIFT_API_KEY : env.OMEGA_API_KEY);
   if (
     !Number.isSafeInteger(timeoutMs) ||
     timeoutMs <= 0 ||
@@ -86,7 +91,7 @@ export function createOmegaProvider(options: ProviderOptions = {}) {
               deadline,
             ]);
             if (typeof content !== 'string' || decline || truncation) throw Error();
-            return { content: clean(content) };
+            return { content: clean(content.replace(/^(?:\s*<think>[\s\S]*?<\/think>\s*)+/i, '')) };
           } catch {
             throw Error('Omega provider failed or returned incomplete text');
           }

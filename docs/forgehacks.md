@@ -2,7 +2,32 @@
 
 A developer sees a checkout assertion fail in a suite and pass on retry. Before changing checkout, establish which earlier test changes the result. FalsifyShift checks a proposed explanation by replaying real Node tests in controlled orders. Each probe starts a fresh process. Tests within a probe share state.
 
-## What the local model actually did
+| Judging criterion | What to inspect | Evidence |
+|---|---|---|
+| Real-world impact & relevance · 20% | Checkout fails only after an earlier cache write | [Coffee fixture](../fixtures/order-bug-demo/05-checkout.test.mjs) · [Four order comparisons](../evidence/forgehacks/checkout.json) |
+| Technical implementation & AI use · 20% | Priority-guided minimization and model selection | [Five strategies](../evidence/forgehacks/current/semantic-strong.json) · [Scoring method](../docs/phase6/02-scaling.md) |
+| Innovation & creativity · 20% | An independent regression disproves an apparently successful patch | [Earlier false pass](../evidence/forgehacks/current/repair-freeform-collision.json) · [Stronger verifier](../evidence/forgehacks/current/repair-freeform.json) |
+| Execution & completeness · 20% | Real Node processes, isolated worktrees, SQLite restart and CI | [Validation](../evidence/forgehacks/current/validation.json) · [Recovery](../docs/phase6/03-reliability.md) |
+| Presentation & communication · 20% | Compare runs, filter observations and export evidence | [Workbench](../scripts/workbench/index.html) · [Mobile checks](../docs/phase6/04-workbench.md) |
+
+### Why existing approaches can fall short
+
+| Approach used alone | Useful result | Question left open |
+|---|---|---|
+| Blind CI rerun | Checks whether a failure recurs | Which earlier write changed the result? |
+| Flaky-test quarantine | Keeps unrelated builds moving | Can we reproduce the defect outside quarantine? |
+| Unguarded AI edits | Produces a candidate quickly | Did the edit weaken a test or break another behavior? |
+| FalsifyShift | Replays controlled orders and checks a protected regression suite | What untested behavior remains? Human review is still required. |
+
+## ForgeHacks release evidence
+
+All 199 tests passed twice, including the coverage run. Coverage reached 98.64% of statements, 93.44% of branches, 100.0% of functions and 98.64% of lines. Typecheck, all four judge scenarios and the CI incident replay passed. [Branch validation](../evidence/forgehacks/current/validation.json) · [Branch CI](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/workflows/falsifyshift-ci.yml?query=branch%3Aforgehacks%2Fevidence-review) · [Release checks](phase6/05-release.md)
+
+The Night Shift baseline had [156 tests and 64 observations](../README.md#historical-night-shift-validation). This branch adds the experiments and UI described here. Tirion, SonarQube and Vortex are optional integrations covered by controlled tests. No live external service is claimed for this release.
+
+The [free-form report](phase6/01-repair.md) records every development run. Both final 7B proposals were rejected for a delimiter collision. A separate injected test proves retry can succeed. The [model report](phase6/02-scaling.md) covers the unchanged 12-case suite. Hybrid used four fewer probes than static, with higher observed wall time. Use the linked [7B GGUF](https://huggingface.co/bartowski/Qwen2.5-Coder-7B-Instruct-GGUF/blob/main/Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf) and the commands in those reports to reproduce both experiments.
+
+## What the earlier local model did
 
 [Model decisions and stage timings](../evidence/forgehacks/local-model.json) · [Interactive report source](../evidence/forgehacks/morning-report.html) · [Readable outcome](../evidence/forgehacks/morning-report.md)
 

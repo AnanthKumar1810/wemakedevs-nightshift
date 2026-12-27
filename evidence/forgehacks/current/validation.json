@@ -1,32 +1,32 @@
 {
   "node": "v24.24.0",
-  "testedSourceTreeBeforeDocumentationAndResults": "61fe73553654c9b9a01a2ddb8385e38728f85616",
+  "testedSourceTreeBeforeDocumentationAndResults": "b4246a5ab356e7655e7535d4d1cf5d92ce4a206e",
   "typecheck": "passed",
   "npm test": {
-    "tests": 184,
+    "tests": 199,
     "suites": 0,
-    "pass": 184,
+    "pass": 199,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
-    "duration_ms": 63905.435213
+    "duration_ms": 71416.694512
   },
   "npm run test:coverage": {
-    "tests": 184,
+    "tests": 199,
     "suites": 0,
-    "pass": 184,
+    "pass": 199,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
-    "duration_ms": 85841.040254
+    "duration_ms": 109659.950891
   },
   "coveragePercent": {
-    "statements": 98.67,
-    "branches": 94.14,
+    "statements": 98.64,
+    "branches": 93.44,
     "functions": 100.0,
-    "lines": 98.67
+    "lines": 98.64
   },
   "npm run judge": {
     "tests": 4,
@@ -36,234 +36,64 @@
     "cancelled": 0,
     "skipped": 0,
     "todo": 0,
-    "duration_ms": 20600.791957
+    "duration_ms": 17335.761855
   },
-  "simulatedLastWriter": [
+  "npm run investigate": "passed",
+  "chromium": {
+    "expandedViewportWidths": [
+      375,
+      1280
+    ],
+    "checkoutProbes": [
+      18,
+      14
+    ],
+    "sqliteResume": true,
+    "source": "scripts/workbench"
+  },
+  "semanticStrong": {
+    "unguided": {
+      "correct": 12,
+      "probes": 194,
+      "elapsedMs": 47318,
+      "exactHints": 0
+    },
+    "random": {
+      "correct": 12,
+      "probes": 180,
+      "elapsedMs": 42944,
+      "exactHints": 4
+    },
+    "static": {
+      "correct": 12,
+      "probes": 178,
+      "elapsedMs": 43530,
+      "exactHints": 6
+    },
+    "semantic": {
+      "correct": 12,
+      "probes": 182,
+      "elapsedMs": 126236,
+      "exactHints": 3
+    },
+    "hybrid": {
+      "correct": 12,
+      "probes": 174,
+      "elapsedMs": 64054,
+      "exactHints": 7
+    }
+  },
+  "freeform": [
     {
-      "n": 6,
-      "unguided": 24,
-      "guided": 14
+      "status": "REJECTED_TESTS_FAILED",
+      "probes": 13,
+      "latencyMs": 62185
     },
     {
-      "n": 10,
-      "unguided": 28,
-      "guided": 14
+      "status": "REJECTED_TESTS_FAILED",
+      "probes": 13,
+      "latencyMs": 90602
     }
   ],
-  "chromium375px": [
-    "BASELINE",
-    "",
-    "18 probes",
-    "",
-    "3590 ms",
-    "",
-    "CONFIRMED POLLUTER",
-    "",
-    "scripted roles",
-    "",
-    "STATIC",
-    "",
-    "14 probes",
-    "",
-    "2695 ms",
-    "",
-    "CONFIRMED POLLUTER",
-    "",
-    "scripted roles Writer",
-    "02-cache-polluter.test.mjs",
-    "\u2193 Observed symbol",
-    "cache",
-    "\u2193 Victim",
-    "05-checkout.test.mjs \u00b7 isolated",
-    "All probes",
-    "1 hybrid CONFIRMED POLLUTER Model unavailable or invalid at investigate. Deterministic fallback.",
-    "Static shared-state overlap. Confirm by replay.",
-    "Initial request \u2022 03-flag-enable.test.mjs \u2192 04-rate-override.test.mjs",
-    "Isolated \u2022 03-flag-enable.test.mjs \u2192 04-rate-override.test.mjs",
-    "ISO, REV and CTRL passed and minimal ORD failed in all 2 trials each",
-    "Resumed from SQLite. Skipped triage, investigate.",
-    "Repair \u2022 ABSTAINED 18 of 52 probes",
-    "falsifyshift.json",
-    "2 static STANDALONE FAILURE Selection \u2022 static",
-    "Static shared-state overlap. Confirm by replay.",
-    "Initial request \u2022 03-flag-enable.test.mjs \u2192 04-rate-override.test.mjs",
-    "Isolated \u2022 none",
-    "Failed every isolated trial",
-    "Resumed from SQLite. Skipped triage, investigate.",
-    "Repair \u2022 ABSTAINED 2 of 52 probes",
-    "falsifyshift.json",
-    "Browser checks passed"
-  ],
-  "localCiReplay": {
-    "diagnosis": {
-      "incidentId": "ci",
-      "verdict": "CONFIRMED_POLLUTER",
-      "polluterFiles": [
-        "fixtures/order-bug-demo/02-cache-polluter.test.mjs"
-      ],
-      "falsifiedHypotheses": [
-        {
-          "id": "H1",
-          "kind": "REGRESSION",
-          "claim": "Fails consistently alone",
-          "status": "FALSIFIED"
-        },
-        {
-          "id": "H3",
-          "kind": "INTRINSIC_FLAKE",
-          "claim": "Mixed results in isolation",
-          "status": "FALSIFIED"
-        }
-      ],
-      "evidenceSummary": "ISO, REV and CTRL passed and minimal ORD failed in all 2 trials each",
-      "repairEligible": true
-    },
-    "probes": 14
-  },
-  "results": {
-    "blind.json": {
-      "sha256": "705234af068f082d8b714ce750295b7507b14b34048b704027c88474ed703bec",
-      "summary": {
-        "unguided": {
-          "correct": 12,
-          "probes": 208,
-          "totalMs": 31107
-        },
-        "model": {
-          "correct": 12,
-          "probes": 192,
-          "totalMs": 43129
-        },
-        "symbol": {
-          "correct": 12,
-          "probes": 168,
-          "totalMs": 27061
-        }
-      }
-    },
-    "omega.json": {
-      "sha256": "cba7e238920688b359f4dda793068d7e5eb15e743158479c3f4db3195e7ca1c0",
-      "summary": {
-        "baseline": {
-          "correct": 32,
-          "falseAccusations": 0,
-          "probes": 516,
-          "elapsedMs": 116251,
-          "selectionMs": 0,
-          "inconclusive": 12
-        },
-        "guided": {
-          "correct": 32,
-          "falseAccusations": 0,
-          "probes": 504,
-          "elapsedMs": 211275,
-          "selectionMs": 96368,
-          "inconclusive": 12
-        }
-      }
-    },
-    "position.json": {
-      "sha256": "7581f09b91d4deb3e4135e33a41f86de4e8d7814f941ac6361246036c9570091",
-      "summary": {
-        "baseline": {
-          "correct": 32,
-          "falseAccusations": 0,
-          "probes": 516,
-          "elapsedMs": 78167,
-          "selectionMs": 0,
-          "inconclusive": 12
-        },
-        "guided": {
-          "correct": 32,
-          "falseAccusations": 0,
-          "probes": 512,
-          "elapsedMs": 77631,
-          "selectionMs": 0,
-          "inconclusive": 12
-        }
-      }
-    },
-    "repair-first.json": {
-      "sha256": "d9f4710afb30e742fcf42b2b023d9b7c5116ff80e02bd9af305bbc11431968ff"
-    },
-    "repair-history.json": {
-      "sha256": "5956d2089f72a89a4221dea1175b4b1f5556100f120e3a6f71f7343ebe5eefe0"
-    },
-    "repair-second.json": {
-      "sha256": "3dd73e7d37f7bf319c8554584a07cd7a0fad698fe3a6e8517e9bfaeb4d1f143e"
-    },
-    "repair.json": {
-      "sha256": "1706aa7b45740ec1e9bd5c243659979fe33db4e7ed9e90537b544d516ebb8e47"
-    },
-    "semantic-before.json": {
-      "sha256": "4c91a2df8c7e4f532dc0a828f85eeb42c300615197b9565d64371ba02c288d05",
-      "summary": {
-        "unguided": {
-          "correct": 12,
-          "probes": 194,
-          "elapsedMs": 35605,
-          "exactHints": 0
-        },
-        "random": {
-          "correct": 12,
-          "probes": 180,
-          "elapsedMs": 35095,
-          "exactHints": 4
-        },
-        "static": {
-          "correct": 12,
-          "probes": 174,
-          "elapsedMs": 32384,
-          "exactHints": 7
-        },
-        "semantic": {
-          "correct": 12,
-          "probes": 186,
-          "elapsedMs": 59835,
-          "exactHints": 2
-        },
-        "hybrid": {
-          "correct": 12,
-          "probes": 174,
-          "elapsedMs": 33165,
-          "exactHints": 7
-        }
-      }
-    },
-    "semantic.json": {
-      "sha256": "43190c33aa5705e9c796c2f299aba7ba98423a16ae1883e5d8844fe141387c7b",
-      "summary": {
-        "unguided": {
-          "correct": 12,
-          "probes": 194,
-          "elapsedMs": 50269,
-          "exactHints": 0
-        },
-        "random": {
-          "correct": 12,
-          "probes": 180,
-          "elapsedMs": 40140,
-          "exactHints": 4
-        },
-        "static": {
-          "correct": 12,
-          "probes": 178,
-          "elapsedMs": 45349,
-          "exactHints": 6
-        },
-        "semantic": {
-          "correct": 12,
-          "probes": 186,
-          "elapsedMs": 76330,
-          "exactHints": 2
-        },
-        "hybrid": {
-          "correct": 12,
-          "probes": 174,
-          "elapsedMs": 53770,
-          "exactHints": 7
-        }
-      }
-    }
-  }
+  "previous": "validation-1a7d37e.json"
 }

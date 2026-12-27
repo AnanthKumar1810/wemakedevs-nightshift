@@ -2,13 +2,15 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { createReadStream } from 'node:fs';
 export async function loadModel(install, path) {
   const loader = createRequire(join(resolve(install), 'package.json'));
   const { getLlama, LlamaChatSession } = await import(
     pathToFileURL(loader.resolve('node-llama-cpp')).href
   );
-  const sha256 = createHash('sha256').update(readFileSync(path)).digest('hex');
+  const digest = createHash('sha256');
+  for await (const chunk of createReadStream(path)) digest.update(chunk);
+  const sha256 = digest.digest('hex');
   const llama = await getLlama({ gpu: false, build: 'never' });
   const model = await llama.loadModel({ modelPath: resolve(path) });
   const ctx = await model.createContext({ contextSize: 2048, threads: 3 });

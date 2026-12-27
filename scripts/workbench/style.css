@@ -183,3 +183,115 @@ pre {
 .minus {
   color: #ffb6a4;
 }
+.eyebrow,
+.overview small {
+  color: #006859;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: bold;
+  font-size: 12px;
+}
+h1 {
+  margin: 10px 0 22px;
+}
+.overview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.overview > div {
+  background: white;
+  border: 1px solid #c7d7d6;
+  padding: 17px;
+  border-radius: 12px;
+  color: #45616a;
+  font-size: 14px;
+}
+.overview b {
+  display: block;
+  color: #142d35;
+  font-size: 19px;
+  margin: 6px 0;
+}
+.overview > div:last-child {
+  background: #fff8eb;
+  border-color: #e4cfaa;
+}
+a,
+#integrity {
+  color: #006859;
+}
+details img {
+  width: 100%;
+  display: block;
+  margin-top: 15px;
+}
+table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+td,
+th {
+  text-align: right;
+  padding: 8px 4px;
+  border-bottom: 1px solid #c7d7d6;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+.live {
+  margin-bottom: 0;
+}
+summary {
+  font-weight: 650;
+}
+#rubric li {
+  margin: 0.55em 0;
+}
+@media (max-width: 900px) {
+  .overview {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 540px) {
+  .overview {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .overview > div {
+    padding: 11px 14px;
+  }
+  .overview b {
+    margin: 0;
+  }
+  table {
+    font-size: 12px;
+  }
+  details {
+    padding: 13px;
+  }
+  label,
+  select,
+  button {
+    max-width: 100%;
+  }
+  header {
+    font-size: 17px;
+  }
+  header span {
+    font-size: 11px;
+  }
+  main {
+    margin-top: 20px;
+  }
+  pre {
+    font-size: 12px;
+  }
+  summary,
+  li {
+    overflow-wrap: anywhere;
+  }
+}

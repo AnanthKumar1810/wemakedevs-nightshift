@@ -1,3 +1,6 @@
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { confined } from '../kernel/test-runner.js';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   AgentWorkflowRunner,
@@ -244,11 +247,63 @@ function operations(
     },
   };
 }
-function bindInput(o: WorkflowOptions) {
+function repositoryContext(o: WorkflowOptions) {
+  const cwd = o.incident.repoPath;
+  const git = (...args: string[]) =>
+    spawnSync('git', args, {
+      cwd,
+      timeout: 5000,
+      maxBuffer: 16 * 1024 * 1024,
+      env: { ...process.env, LC_ALL: 'C' },
+    });
+  const head = git('rev-parse', '--verify', 'HEAD');
+  const files = [
+    o.victimFile,
+    ...o.candidatePredecessors,
+    ...(o.controlFile ? [o.controlFile] : []),
+    ...Object.keys(o.sourceContext?.sources ?? {}),
+    ...(o.repairConfig?.protectedTestFiles ?? []),
+  ];
+  const digest = createHash('sha256');
+  for (const name of new Set(files)) {
+    digest.update(JSON.stringify(name));
+    try {
+      digest.update(
+        createHash('sha256')
+          .update(readFileSync(confined(cwd, name)))
+          .digest('hex'),
+      );
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      digest.update('missing');
+    }
+  }
+  if (head.status !== 0) {
+    if (!head.stderr?.toString().includes('not a git repository'))
+      throw Error('Cannot read checkpoint revision');
+    return { gitHead: null, inputs: digest.digest('hex') };
+  }
+  const delta = git('diff', '--no-ext-diff', '--no-textconv', '--binary', 'HEAD', '--', '.');
+  if (delta.status !== 0) throw Error('Cannot bind repository changes');
+  return {
+    gitHead: head.stdout.toString().trim(),
+    inputs: digest.update(delta.stdout).digest('hex'),
+  };
+}
+function contextDigest(o: WorkflowOptions) {
   const { incident, victimFile, controlFile, candidatePredecessors, budget, repairConfig } = o;
   return createHash('sha256')
     .update(
       JSON.stringify({
+        repository: repositoryContext(o),
+        policy: {
+          repair: !!repairConfig,
+          fallback: !!o.allowModelFallback,
+          provider: o.model?.provider?.id,
+          model: o.model?.model ?? process.env.FALSIFYSHIFT_MODEL ?? process.env.OMEGA_MODEL,
+          endpoint:
+            o.model?.baseUrl ?? process.env.FALSIFYSHIFT_BASE_URL ?? process.env.OMEGA_BASE_URL,
+        },
         incident,
         victimFile,
         controlFile,
@@ -323,7 +378,7 @@ async function execute(
 ): Promise<WorkflowExecutionResult> {
   const cp = createWorkflowCheckpointer({ store, durability: 'sync' });
   const prior = await cp.store.get(runId);
-  const input = { input: bindInput(o) };
+  const input = { input: contextDigest(o) };
   if (resumed ? prior?.input.input !== input.input : !!prior)
     throw Error('Missing, conflicting or reused run');
   const state: Partial<Decisions> & History = JSON.parse(
@@ -361,7 +416,7 @@ async function execute(
       return {
         workflow,
         input,
-        metadata: { snapshot: JSON.stringify(state) },
+        metadata: { contextDigest: input.input, snapshot: JSON.stringify(state) },
         run: {
           id: runId,
           workflowId: context.workflowId,

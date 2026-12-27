@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-size="22" fill="#c2d5db" role="img" aria-labelledby="title desc">
+<title id="title">FalsifyShift decision boundary</title>
+<desc id="desc">Agents propose a suspect and a source change. The kernel runs controls and protected regressions before human review.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#78dbc5"/></marker></defs>
+
+<rect width="1280" height="720" rx="20" fill="#102934"/>
+<text font-family="Arial,sans-serif" font-size="17" font-weight="bold" letter-spacing="2" fill="#87e8d0" x="50" y="56">FALSIFYSHIFT  /  DECISION BOUNDARY</text>
+<text font-family="Arial,sans-serif" font-weight="bold" font-size="32" fill="white" x="50" y="105">AI proposes hypotheses &amp; diffs. Deterministic execution decides truth.</text>
+<path d="M50 135H1230M564 165V604" stroke="#537781" stroke-width="2"/>
+<text font-family="Arial,sans-serif" x="50" y="184" font-size="17" font-weight="bold" letter-spacing="2" fill="#ffd19f">AI PROPOSALS  /  UNTRUSTED</text>
+<text font-family="Arial,sans-serif" x="628" y="184" font-size="17" font-weight="bold" letter-spacing="2" fill="#87e8d0">FALSIFICATION KERNEL  /  AUTHORITATIVE</text>
+<g fill="#1d3c49"><rect x="50" y="217" width="455" height="102" rx="12"/><rect x="50" y="355" width="455" height="102" rx="12"/><rect x="50" y="493" width="455" height="102" rx="12"/></g>
+<g fill="#17484a"><rect x="628" y="217" width="602" height="102" rx="12"/><rect x="628" y="355" width="602" height="102" rx="12"/><rect x="628" y="493" width="602" height="102" rx="12"/></g>
+<path fill="none" stroke="#78dbc5" stroke-width="3" marker-end="url(#arrow)" d="M505 268H625"/><path fill="none" stroke="#78dbc5" stroke-width="3" marker-end="url(#arrow)" d="M505 406H625"/><path fill="none" stroke="#78dbc5" stroke-width="3" marker-end="url(#arrow)" d="M505 544H625"/>
+<path fill="none" stroke="#78dbc5" stroke-width="3" marker-end="url(#arrow)" d="M930 319V352"/><path fill="none" stroke="#78dbc5" stroke-width="3" marker-end="url(#arrow)" d="M930 457V490"/>
+<text font-family="Arial,sans-serif" x="74" y="260" font-weight="bold" font-size="26" fill="white">Triage agent</text><text font-family="Arial,sans-serif" x="74" y="294">Follow a read through one helper.</text>
+<text font-family="Arial,sans-serif" x="74" y="398" font-weight="bold" font-size="26" fill="white">Free-form patch synthesizer</text><text font-family="Arial,sans-serif" x="74" y="432">Propose a source edit in isolation.</text>
+<text font-family="Arial,sans-serif" x="74" y="536" font-weight="bold" font-size="26" fill="white">Verifier review</text><text font-family="Arial,sans-serif" x="74" y="570">Flag risk or abstain.</text>
+<text font-family="Arial,sans-serif" x="652" y="260" font-weight="bold" font-size="26" fill="white">Static context + priority-guided ddmin</text><text font-family="Arial,sans-serif" x="652" y="294">Replay and minimize · ISO / ORD / REV / CTRL</text>
+<text font-family="Arial,sans-serif" x="652" y="398" font-weight="bold" font-size="26" fill="white">Isolated Git worktree</text><text font-family="Arial,sans-serif" x="652" y="432">Immutable test-oracle guard + regression checks</text>
+<text font-family="Arial,sans-serif" x="652" y="536" font-weight="bold" font-size="26" fill="white">Enforce the verdict</text><text font-family="Arial,sans-serif" x="652" y="570">Reject, abstain or send for human review.</text>
+<rect x="50" y="628" width="1180" height="60" rx="10" fill="#0b202a"/>
+<text font-family="Arial,sans-serif" x="72" y="666" fill="#87e8d0">SQLite checkpoints  ·  Resume after SIGKILL only when the saved context matches.</text>
+</svg>

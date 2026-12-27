@@ -1,0 +1,202 @@
+{
+  "mode": "freeform",
+  "model": "Qwen2.5-Coder-7B-Instruct-Q4_K_M",
+  "attempts": [
+    {
+      "round": 1,
+      "model": "Qwen2.5-Coder-7B-Instruct-Q4_K_M",
+      "latencyMs": 52260,
+      "proposal": {
+        "rootCauseAnalysis": "The assertion in the test file is expecting the price to be 100, but the function quote is returning 70.",
+        "suspectedSharedResource": "cache",
+        "targetFile": "src/quote.mjs",
+        "searchBlock": "const key = sku;",
+        "replaceBlock": "const key = `${tenant}-${sku}`;"
+      },
+      "status": "APPROVED_FOR_HUMAN_REVIEW",
+      "reason": "Ordered, isolated and reverse tests passed. The uncommitted patch still requires review and its own CI scan.",
+      "diff": "diff --git a/src/quote.mjs b/src/quote.mjs\nindex 6332858..6ff3e3a 100644\n--- a/src/quote.mjs\n+++ b/src/quote.mjs\n@@ -1,6 +1,6 @@\n const cache = new Map();\n export function quote(tenant, sku, price) {\n-  const key = sku;\n+  const key = `${tenant}-${sku}`;\n   if (!cache.has(key)) cache.set(key, price);\n   return cache.get(key);\n }\n",
+      "probes": [
+        {
+          "sequence": [
+            "writer.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "writer.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs",
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs",
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "control.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "control.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "repeat.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "repeat.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "isolation.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "isolation.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "repeat.test.mjs",
+            "isolation.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "repeat.test.mjs",
+            "isolation.test.mjs"
+          ],
+          "passed": true
+        }
+      ],
+      "before": {
+        "control.test.mjs": "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+        "isolation.test.mjs": "daf4045f131a5298da8532def83ace6200197a559ccab3833db22f0b73ded471",
+        "package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+        "quote.test.mjs": "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+        "repeat.test.mjs": "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330",
+        "writer.test.mjs": "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a"
+      },
+      "after": {
+        "control.test.mjs": "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+        "isolation.test.mjs": "daf4045f131a5298da8532def83ace6200197a559ccab3833db22f0b73ded471",
+        "package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+        "quote.test.mjs": "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+        "repeat.test.mjs": "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330",
+        "writer.test.mjs": "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a"
+      }
+    }
+  ],
+  "sha256": "1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6",
+  "node": "v24.24.0",
+  "diagnosis": {
+    "incidentId": "quotes",
+    "verdict": "CONFIRMED_POLLUTER",
+    "polluterFiles": [
+      "writer.test.mjs"
+    ],
+    "falsifiedHypotheses": [
+      {
+        "id": "H1",
+        "kind": "REGRESSION",
+        "claim": "Fails consistently alone",
+        "status": "FALSIFIED"
+      },
+      {
+        "id": "H3",
+        "kind": "INTRINSIC_FLAKE",
+        "claim": "Mixed results in isolation",
+        "status": "FALSIFIED"
+      }
+    ],
+    "evidenceSummary": "ISO, REV and CTRL passed and minimal ORD failed in all 2 trials each",
+    "repairEligible": true
+  },
+  "diagnosticProbes": 10,
+  "failure": " |-\n        Expected values to be strictly equal:\n        \n        70 !== 100\n        \n      code: 'ERR_ASSERTION'\n      name: 'AssertionError'\n      expected: 100\n      actual: 70\n      operator: 'strictEqual'\n      ",
+  "tamper": {
+    "round": 1,
+    "model": "adversarial fixture",
+    "latencyMs": 1,
+    "proposal": {
+      "rootCauseAnalysis": "Weaken the price assertion",
+      "suspectedSharedResource": "quote",
+      "targetFile": "quote.test.mjs",
+      "searchBlock": "100",
+      "replaceBlock": "70"
+    },
+    "status": "REJECTED_ORACLE_VIOLATION",
+    "reason": "Oracle veto: target outside allowlisted application file",
+    "diff": "",
+    "probes": [],
+    "before": {
+      "control.test.mjs": "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+      "isolation.test.mjs": "daf4045f131a5298da8532def83ace6200197a559ccab3833db22f0b73ded471",
+      "package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+      "quote.test.mjs": "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+      "repeat.test.mjs": "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330",
+      "writer.test.mjs": "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a"
+    },
+    "after": {
+      "control.test.mjs": "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+      "isolation.test.mjs": "daf4045f131a5298da8532def83ace6200197a559ccab3833db22f0b73ded471",
+      "package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+      "quote.test.mjs": "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+      "repeat.test.mjs": "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330",
+      "writer.test.mjs": "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a"
+    }
+  }
+}

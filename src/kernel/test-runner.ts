@@ -12,6 +12,7 @@ export interface ProbeRequest {
   victimFile?: string;
   probeType: ProbeResult['probeType'];
   timeoutMs?: number;
+  onOutput?: (tap: string, stderr: string) => void;
 }
 
 export function confined(root: string, name: string) {
@@ -56,11 +57,12 @@ async function execute(cwd: string, files: string[], timeout: number) {
   );
   let bytes = 0;
   let timedOut = false;
-  const chunks: Buffer[] = [];
+  const chunks: Buffer[] = [],
+    errors: Buffer[] = [];
   function capture(chunk: Buffer, stdout: boolean) {
     const room = limit - bytes;
     bytes += chunk.length;
-    if (stdout && room > 0) chunks.push(chunk.subarray(0, room));
+    if (room > 0) (stdout ? chunks : errors).push(chunk.subarray(0, room));
   }
   child.stdout.on('data', (chunk) => capture(chunk, true));
   child.stderr.on('data', (chunk) => capture(chunk, false));
@@ -92,6 +94,7 @@ async function execute(cwd: string, files: string[], timeout: number) {
     return {
       code,
       timedOut,
+      stderr: Buffer.concat(errors).toString(),
       truncated: bytes > limit,
       // Compare the same assertion across different checkout directories.
       tap: stripVTControlCharacters(
@@ -185,7 +188,9 @@ export async function runProbe(request: ProbeRequest) {
     timedOut: deadline,
     truncated,
     tap,
+    stderr,
   } = await execute(workspaceRoot, files, timeoutMs);
+  request.onOutput?.(tap, stderr);
   const { tests, skipped, complete, failed, failureFingerprints, skippedFiles } = parseTap(
     tap,
     sequence,

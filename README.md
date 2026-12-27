@@ -1,21 +1,42 @@
-<div align="center">
-
-<img src="docs/img/falsifyshift.svg" width="80" height="80" alt="FalsifyShift logo" />
-
 # FalsifyShift
 
-**Which test made checkout fail?**<br />
-Replay a failing Node.js suite, isolate the tests that changed the outcome and review the evidence before accepting a fix.
+A ₹100 coffee rings up at ₹70 after a promotion test leaves a price in memory.<br />
+Rerunning checkout alone turns CI green and hides the shared state.<br />
+FalsifyShift isolates the writer, challenges the diagnosis and blocks fixes that break other behavior.
 
-[**Quickstart**](#quickstart) · [Try recovery](#interrupt-and-resume) · [How it works](#how-it-works) · [Results](#validation-results) · [Run overnight](#overnight-patrol) · [Developer guide](#developer-guide)
+![FalsifyShift trust boundary](docs/assets/falsifyshift-architecture.svg)
 
-[![Main branch quality checks](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/workflows/sonar.yml/badge.svg?branch=main)](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/workflows/sonar.yml)
-![Node.js 24](https://img.shields.io/badge/Node.js-24-267254)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
-![Omega 1.9.0](https://img.shields.io/badge/Omega-1.9.0-0b7668)
-[![MIT license](https://img.shields.io/badge/License-MIT-475569)](LICENSE)
+## ForgeHacks December · Open Innovation
 
-</div>
+[Run the Workbench](#forgehacks-review) · [Reproduce the experiments](docs/forgehacks.md) · [Submission overview](docs/forge-entry.md) · [Branch CI](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/workflows/falsifyshift-ci.yml?query=branch%3Aforgehacks%2Fevidence-review)
+
+| Judging criterion | What to inspect | Evidence |
+|---|---|---|
+| Real-world impact & relevance · 20% | Checkout fails only after an earlier cache write | [Coffee fixture](fixtures/order-bug-demo/05-checkout.test.mjs) · [Four order comparisons](evidence/forgehacks/checkout.json) |
+| Technical implementation & AI use · 20% | Priority-guided minimization and model selection | [Five strategies](evidence/forgehacks/current/semantic-strong.json) · [Scoring method](docs/phase6/02-scaling.md) |
+| Innovation & creativity · 20% | An independent regression disproves an apparently successful patch | [Earlier false pass](evidence/forgehacks/current/repair-freeform-collision.json) · [Stronger verifier](evidence/forgehacks/current/repair-freeform.json) |
+| Execution & completeness · 20% | Real Node processes, isolated worktrees, SQLite restart and CI | [Validation](evidence/forgehacks/current/validation.json) · [Recovery](docs/phase6/03-reliability.md) |
+| Presentation & communication · 20% | Compare runs, filter observations and export evidence | [Workbench](scripts/workbench/index.html) · [Mobile checks](docs/phase6/04-workbench.md) |
+
+### What the latest experiment changed
+
+The 7B coding model wrote a cache key by joining tenant and product with a hyphen. That edit passed the first 16 checks. Then we tried two different pairs, `a-b` with `c` and `a` with `b-c`. Both become `a-b-c`. The strengthened verifier rejected the edit twice and blocked a separate attempt to change the test. **No free-form fix was approved.** [See each run and its limitations](docs/phase6/01-repair.md).
+
+| Experiment | Finding |
+|---|---|
+| [0.5B blind](evidence/forgehacks/current/blind.json) | Chose B 12 times, correct 4 times. Different direct-only task. |
+| [1.5B semantic / hybrid](evidence/forgehacks/current/semantic.json) | 186 / 174 probes. First choice hit a true writer 4/9 times. |
+| [7B semantic / hybrid](evidence/forgehacks/current/semantic-strong.json) | 182 / 174 probes. First choice hit 5/9. Neither model chose A. |
+| [7B-run controls](evidence/forgehacks/current/semantic-strong.json) | Unguided 194, random 180, static 178. All five strategies reached 12/12 expected outcomes. Static took 43.53 s vs 64.05 s hybrid. |
+
+### Why existing approaches can fall short
+
+| Approach used alone | Useful result | Question left open |
+|---|---|---|
+| Blind CI rerun | Checks whether a failure recurs | Which earlier write changed the result? |
+| Flaky-test quarantine | Keeps unrelated builds moving | Can we reproduce the defect outside quarantine? |
+| Unguarded AI edits | Produces a candidate quickly | Did the edit weaken a test or break another behavior? |
+| FalsifyShift | Replays controlled orders and checks a protected regression suite | What untested behavior remains? Human review is still required. |
 
 ## ForgeHacks review
 
@@ -30,7 +51,7 @@ npm run workbench
 
 Open [the local workbench](http://127.0.0.1:4178/) and choose **Compare unguided & static**. Inspect the writer and resource, filter probes, then export both runs. Checkout took [18 probes without a hint and 14 with the right hint](evidence/forgehacks/checkout.json). Both wrong hints took 18. The invoice needs two writers. A standalone failure provides a negative control.
 
-**What the model did.** In a [separate cache experiment](evidence/forgehacks/current/repair.json), Qwen2.5 1.5B ranked restricted source edits. An independent test rejected its first choice because the cache stopped reusing earlier prices. Its second choice, a key combining tenant and product, passed in a temporary worktree. A test edit was blocked. The workbench shows the saved diff and never applies it.
+**Earlier seven-choice baseline.** In a [separate cache experiment](evidence/forgehacks/current/repair.json), Qwen2.5 1.5B ranked restricted source edits. An independent test rejected its first choice because the cache stopped reusing earlier prices. Its second choice, a key combining tenant and product, passed in a temporary worktree. A test edit was blocked. The workbench shows the saved diff and never applies it.
 
 **Where AI struggled.** A [blind 0.5B run](evidence/forgehacks/current/blind.json) picked the writer 4/12 times. A direct variable matcher used fewer probes. The [five-strategy experiment](evidence/forgehacks/current/semantic.json) separates direct assignments, helper calls, interacting writes and clean cases. Treat these as controlled experiments. They establish neither general AI acceleration nor a production repair rate.
 
@@ -73,7 +94,7 @@ The last command prints JSON for four bundled cases. Look for three `CONFIRMED_P
 
 ## Validation results
 
-**ForgeHacks branch.** All 184 tests passed, with 98.67% line coverage and 94.14% branch coverage. The hybrid used 174 probes versus 194 unguided across 12 synthetic cases. Total time was 53.77 s hybrid versus 50.27 s unguided. See [the current test and benchmark record](evidence/forgehacks/current/validation.json). The read-only [GitHub workflow](.github/workflows/falsifyshift-ci.yml) runs type checking, the test suite and a controlled checkout investigation. Run `npm run --silent investigate` to print the same incident evidence locally. For another trusted target, pass a reviewed manifest with `npm run --silent investigate -- path/to/incident.json`. The [example](fixtures/ci-incident.json) uses an optional expected set to check the result after diagnosis.
+**Current ForgeHacks branch.** All 199 tests passed twice, including the coverage run. Coverage reached 98.64% of statements, 93.44% of branches, 100.0% of functions and 98.64% of lines. Typecheck, all four judge scenarios and the CI incident replay passed. See [the current test and benchmark record](evidence/forgehacks/current/validation.json). The read-only [GitHub workflow](.github/workflows/falsifyshift-ci.yml) runs type checking, the test suite and a controlled checkout investigation. Run `npm run --silent investigate` to print the same incident evidence locally. For another trusted target, pass a reviewed manifest with `npm run --silent investigate -- path/to/incident.json`. The [example](fixtures/ci-incident.json) uses an optional expected set to check the result after diagnosis.
 
 ### Historical Night Shift validation
 

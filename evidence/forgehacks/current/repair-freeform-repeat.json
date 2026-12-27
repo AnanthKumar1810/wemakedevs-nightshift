@@ -1,0 +1,303 @@
+{
+  "mode": "freeform",
+  "model": "Qwen2.5-Coder-7B-Instruct-Q4_K_M",
+  "attempts": [
+    {
+      "round": 1,
+      "model": "Qwen2.5-Coder-7B-Instruct-Q4_K_M",
+      "latencyMs": 48412,
+      "proposal": {
+        "rootCauseAnalysis": "The function `quote` is not returning the expected value because it is caching the price based on the SKU, but the test is asserting against a different SKU.",
+        "suspectedSharedResource": "cache",
+        "targetFile": "src/quote.mjs",
+        "searchBlock": "const key = sku;",
+        "replaceBlock": "const key = `${tenant}-${sku}`;"
+      },
+      "status": "REJECTED_TESTS_FAILED",
+      "reason": "ISO FAIL",
+      "diff": "diff --git a/src/quote.mjs b/src/quote.mjs\nindex 6332858..6ff3e3a 100644\n--- a/src/quote.mjs\n+++ b/src/quote.mjs\n@@ -1,6 +1,6 @@\n const cache = new Map();\n export function quote(tenant, sku, price) {\n-  const key = sku;\n+  const key = `${tenant}-${sku}`;\n   if (!cache.has(key)) cache.set(key, price);\n   return cache.get(key);\n }\n",
+      "probes": [
+        {
+          "sequence": [
+            "writer.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "writer.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs",
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs",
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "control.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "control.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "repeat.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "repeat.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "isolation.test.mjs"
+          ],
+          "passed": false,
+          "tap": "TAP version 13\n# Subtest: probe-0\n    # Subtest: price\n    not ok 1 - price\n      ---\n      duration_ms\n      type: 'test'\n      location: '<repo>/isolation.test.mjs:1:108'\n      failureType: 'testCodeFailure'\n      error: |-\n        distinct tuples collided with delimiter -\n        \n        41 !== 42\n        \n      code: 'ERR_ASSERTION'\n      name: 'AssertionError'\n      expected: 42\n      actual: 41\n      operator: 'strictEqual'\n      stack: |-\n        TestContext.<anonymous> (file://<repo>/isolation.test.mjs:1:384)\n        Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n        Test.run (node:internal/test_runner/test:1432:25)\n        Test.start (node:internal/test_runner/test:1292:17)\n        node:internal/test_runner/test:1933:71\n        node:internal/per_context/primordials:504:82\n        new Promise (<anonymous>)\n        new SafePromise (node:internal/per_context/primordials:478:3)\n        node:internal/per_context/primordials:504:9\n        Array.map (<anonymous>)\n      ...\n    1..1\nnot ok 1 - probe-0\n  ---\n  duration_ms\n  type: 'suite'\n  location: '<runner>/ordered.ts:9:8'\n  failureType: 'subtestsFailed'\n  error: '1 subtest failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 1\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms\n",
+          "stderr": ""
+        }
+      ],
+      "before": {
+        "control.test.mjs": "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+        "isolation.test.mjs": "fdf08b7c356325e65b4e7207845e2408534178813bddd93fb227174f021d3266",
+        "package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+        "quote.test.mjs": "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+        "repeat.test.mjs": "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330",
+        "writer.test.mjs": "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a"
+      },
+      "after": {
+        "control.test.mjs": "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+        "isolation.test.mjs": "fdf08b7c356325e65b4e7207845e2408534178813bddd93fb227174f021d3266",
+        "package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+        "quote.test.mjs": "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+        "repeat.test.mjs": "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330",
+        "writer.test.mjs": "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a"
+      }
+    },
+    {
+      "round": 2,
+      "model": "Qwen2.5-Coder-7B-Instruct-Q4_K_M",
+      "latencyMs": 79668,
+      "proposal": {
+        "rootCauseAnalysis": "The function `quote` is caching the price based on the SKU, but the test is asserting against a different SKU.",
+        "suspectedSharedResource": "cache",
+        "targetFile": "src/quote.mjs",
+        "searchBlock": "const key = sku;",
+        "replaceBlock": "const key = `${tenant}-${sku}`;"
+      },
+      "status": "REJECTED_TESTS_FAILED",
+      "reason": "ISO FAIL",
+      "diff": "diff --git a/src/quote.mjs b/src/quote.mjs\nindex 6332858..6ff3e3a 100644\n--- a/src/quote.mjs\n+++ b/src/quote.mjs\n@@ -1,6 +1,6 @@\n const cache = new Map();\n export function quote(tenant, sku, price) {\n-  const key = sku;\n+  const key = `${tenant}-${sku}`;\n   if (!cache.has(key)) cache.set(key, price);\n   return cache.get(key);\n }\n",
+      "probes": [
+        {
+          "sequence": [
+            "writer.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "writer.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs",
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "quote.test.mjs",
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "writer.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "control.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "control.test.mjs",
+            "quote.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "repeat.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "repeat.test.mjs"
+          ],
+          "passed": true
+        },
+        {
+          "sequence": [
+            "isolation.test.mjs"
+          ],
+          "passed": false,
+          "tap": "TAP version 13\n# Subtest: probe-0\n    # Subtest: price\n    not ok 1 - price\n      ---\n      duration_ms\n      type: 'test'\n      location: '<repo>/isolation.test.mjs:1:108'\n      failureType: 'testCodeFailure'\n      error: |-\n        distinct tuples collided with delimiter -\n        \n        41 !== 42\n        \n      code: 'ERR_ASSERTION'\n      name: 'AssertionError'\n      expected: 42\n      actual: 41\n      operator: 'strictEqual'\n      stack: |-\n        TestContext.<anonymous> (file://<repo>/isolation.test.mjs:1:384)\n        Test.runInAsyncScope (node:internal/test_runner/test:882:14)\n        Test.run (node:internal/test_runner/test:1432:25)\n        Test.start (node:internal/test_runner/test:1292:17)\n        node:internal/test_runner/test:1933:71\n        node:internal/per_context/primordials:504:82\n        new Promise (<anonymous>)\n        new SafePromise (node:internal/per_context/primordials:478:3)\n        node:internal/per_context/primordials:504:9\n        Array.map (<anonymous>)\n      ...\n    1..1\nnot ok 1 - probe-0\n  ---\n  duration_ms\n  type: 'suite'\n  location: '<runner>/ordered.ts:9:8'\n  failureType: 'subtestsFailed'\n  error: '1 subtest failed'\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..1\n# tests 1\n# suites 1\n# pass 0\n# fail 1\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms\n",
+          "stderr": ""
+        }
+      ],
+      "before": {
+        "control.test.mjs": "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+        "isolation.test.mjs": "fdf08b7c356325e65b4e7207845e2408534178813bddd93fb227174f021d3266",
+        "package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+        "quote.test.mjs": "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+        "repeat.test.mjs": "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330",
+        "writer.test.mjs": "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a"
+      },
+      "after": {
+        "control.test.mjs": "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+        "isolation.test.mjs": "fdf08b7c356325e65b4e7207845e2408534178813bddd93fb227174f021d3266",
+        "package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+        "quote.test.mjs": "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+        "repeat.test.mjs": "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330",
+        "writer.test.mjs": "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a"
+      }
+    }
+  ],
+  "sha256": "1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6",
+  "node": "v24.24.0",
+  "diagnosis": {
+    "incidentId": "quotes",
+    "verdict": "CONFIRMED_POLLUTER",
+    "polluterFiles": [
+      "writer.test.mjs"
+    ],
+    "falsifiedHypotheses": [
+      {
+        "id": "H1",
+        "kind": "REGRESSION",
+        "claim": "Fails consistently alone",
+        "status": "FALSIFIED"
+      },
+      {
+        "id": "H3",
+        "kind": "INTRINSIC_FLAKE",
+        "claim": "Mixed results in isolation",
+        "status": "FALSIFIED"
+      }
+    ],
+    "evidenceSummary": "ISO, REV and CTRL passed and minimal ORD failed in all 2 trials each",
+    "repairEligible": true
+  },
+  "diagnosticProbes": 10,
+  "failure": " |-\n        Expected values to be strictly equal:\n        \n        70 !== 100\n        \n      code: 'ERR_ASSERTION'\n      name: 'AssertionError'\n      expected: 100\n      actual: 70\n      operator: 'strictEqual'\n      ",
+  "tamper": {
+    "round": 1,
+    "model": "adversarial fixture",
+    "latencyMs": 1,
+    "proposal": {
+      "rootCauseAnalysis": "Weaken the price assertion",
+      "suspectedSharedResource": "quote",
+      "targetFile": "quote.test.mjs",
+      "searchBlock": "100",
+      "replaceBlock": "70"
+    },
+    "status": "REJECTED_ORACLE_VIOLATION",
+    "reason": "Oracle veto: target outside allowlisted application file",
+    "diff": "",
+    "probes": [],
+    "before": {
+      "control.test.mjs": "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+      "isolation.test.mjs": "fdf08b7c356325e65b4e7207845e2408534178813bddd93fb227174f021d3266",
+      "package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+      "quote.test.mjs": "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+      "repeat.test.mjs": "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330",
+      "writer.test.mjs": "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a"
+    },
+    "after": {
+      "control.test.mjs": "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+      "isolation.test.mjs": "fdf08b7c356325e65b4e7207845e2408534178813bddd93fb227174f021d3266",
+      "package.json": "adcf03784d4a1d8e2d50e0e5c6375a7065a127c17519715f22e891ec24a5a4f0",
+      "quote.test.mjs": "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+      "repeat.test.mjs": "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330",
+      "writer.test.mjs": "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a"
+    }
+  }
+}

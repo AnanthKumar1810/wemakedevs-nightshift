@@ -38,6 +38,7 @@ function scripted(hint) {
       const role = agent.id.split('.').at(-1);
       const data = role.endsWith('triage')
         ? {
+            analysis: 'Scripted comparison on the supplied fixture.',
             priority: 'MEDIUM',
             selectedPredecessors: hint,
             hypotheses: ['REGRESSION', 'ORDER_DEPENDENCY'].map((kind) => ({
@@ -78,7 +79,7 @@ async function investigate(index, mode, pause, send) {
       sha,
       victimFile,
       candidates,
-      process.env.OMEGA_MODEL ?? 'qwen3-4b',
+      process.env.FALSIFYSHIFT_MODEL ?? process.env.OMEGA_MODEL ?? 'qwen3-4b',
     ]);
     const cached = mode === 'cached' ? choices.get(key) : undefined;
     if (mode === 'cached' && !cached) throw Error('no cache');
@@ -212,6 +213,12 @@ createServer(async (req, res) => {
   const assets = new Map([
     ['/', ['index.html', 'text/html']],
     ['/repair.json', ['../../evidence/forgehacks/current/repair.json', 'application/json']],
+    ['/architecture.svg', ['../../docs/assets/falsifyshift-architecture.svg', 'image/svg+xml']],
+    ['/checkout.json', ['../../evidence/forgehacks/checkout.json', 'application/json']],
+    ...['blind', 'semantic', 'semantic-strong', 'repair-freeform', 'validation'].map((name) => [
+      '/' + name + '.json',
+      ['../../evidence/forgehacks/current/' + name + '.json', 'application/json'],
+    ]),
     ['/app.js', ['app.js', 'text/javascript']],
     ['/style.css', ['style.css', 'text/css']],
   ]);

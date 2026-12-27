@@ -186,3 +186,88 @@ el('save').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+
+async function evidence(name) {
+  const response = await fetch('/' + name + '.json');
+  if (!response.ok) throw Error(name);
+  return response.json();
+}
+async function overview() {
+  const [checkout, repair, blind, old, strong, validation] = await Promise.all(
+    ['checkout', 'repair-freeform', 'blind', 'semantic', 'semantic-strong', 'validation'].map(
+      evidence,
+    ),
+  );
+  const first = checkout[0].probes,
+    best = Math.min(...checkout.map((row) => row.probes));
+  el('saving').textContent = first + ' → ' + best + ' runs';
+  const rejected = repair.attempts.filter((a) => a.status.startsWith('REJECTED')).length;
+  el('guard').textContent = rejected + ' edits rejected';
+  const blocked = repair.tamper.status === 'REJECTED_ORACLE_VIOLATION';
+  el('veto').textContent = blocked
+    ? 'Test edit blocked. No patch applied.'
+    : 'Check test integrity.';
+  for (const a of repair.attempts) {
+    const h = document.createElement('h3'),
+      p = document.createElement('p'),
+      pre = document.createElement('pre');
+    h.textContent = 'Attempt ' + a.round + ' · ' + a.status.replaceAll('_', ' ').toLowerCase();
+    const failed = a.probes.find((probe) => !probe.passed);
+    p.textContent =
+      a.latencyMs / 1000 +
+      ' s inference · ' +
+      (failed
+        ? names(failed.sequence) + ' · ' + (failed.tap.match(/\d+ !== \d+/)?.[0] ?? a.reason)
+        : a.reason);
+    pre.textContent = a.diff || 'No edit applied';
+    el('edits').append(h, p, pre);
+  }
+  const intact = repair.attempts.every(
+    (a) => Object.keys(a.before).length > 0 && JSON.stringify(a.before) === JSON.stringify(a.after),
+  );
+  el('integrity').textContent =
+    (intact ? 'SHA-256 matched for all protected files' : 'Integrity unconfirmed') +
+    ' · ' +
+    el('veto').textContent;
+  el('baseline').textContent =
+    '0.5B selected ' +
+    blind.top1 +
+    '/12 in a different direct-only test. Below, five strategies face the same 12 cases. Slot counts for nine calls changed from ' +
+    strong.analysis.baseline15.slots.join('/') +
+    ' to ' +
+    strong.analysis.selection.slots.join('/') +
+    '. Neither model chose the first slot.';
+  for (const [label, s] of [
+    ['Unguided', strong.summary.unguided],
+    ['Random', strong.summary.random],
+    ['Static', strong.summary.static],
+    ['1.5B semantic', old.summary.semantic],
+    ['1.5B hybrid', old.summary.hybrid],
+    ['7B semantic', strong.summary.semantic],
+    ['7B hybrid', strong.summary.hybrid],
+  ]) {
+    const tr = el('scores').insertRow();
+    for (const value of [label, s.probes, (s.elapsedMs / 1000).toFixed(2), s.correct + '/12'])
+      tr.insertCell().textContent = value;
+  }
+  const saved = strong.analysis.projection.hybrid.secondsSaved;
+  el('economics').textContent =
+    'Projected 7B hybrid savings over static across the suite, including inference. ' +
+    Object.entries(saved)
+      .map(
+        ([s, n]) =>
+          s + 's per probe → ' + Math.abs(n).toFixed(1) + 's ' + (n < 0 ? 'slower' : 'saved'),
+      )
+      .join(' · ') +
+    '. Production timings are unmeasured.';
+  el('aiScore').textContent = strong.summary.hybrid.correct + '/12 correct hybrid diagnoses';
+  el('testScore').textContent =
+    validation['npm test'].pass +
+    ' tests passed · ' +
+    validation.coveragePercent.statements +
+    '% statements';
+}
+overview().catch(() => {
+  for (const id of ['guard', 'saving', 'baseline', 'integrity'])
+    el(id).textContent = 'Evidence unavailable';
+});

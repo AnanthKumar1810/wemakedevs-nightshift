@@ -48,6 +48,11 @@ export interface RepairInput extends Omit<RepairRequest, 'worktreePath' | 'promp
   patchOutputPath?: string;
   trials?: number;
   probeTimeoutMs?: number;
+  audit?: {
+    diff: (patch: string) => void;
+    probe: (sequence: string[], passed: boolean, tap: string, stderr: string) => void;
+    intact: () => boolean;
+  };
 }
 
 function result(
@@ -151,6 +156,7 @@ async function verifyTests(input: RepairInput, workspaceRoot: string) {
     ['ISO', [victimFile]],
     ['REV', [victimFile, ...files]],
   ];
+  if (input.audit) for (const file of files) matrix.push(['ISO', [file]]);
   if (input.controlFile) matrix.push(['CTRL', [input.controlFile, victimFile]]);
   if (input.originalPrefix?.length) matrix.push(['ORD', [...input.originalPrefix, victimFile]]);
   // Each collateral test file gets a fresh process, so another file cannot mask its regression.
@@ -162,13 +168,20 @@ async function verifyTests(input: RepairInput, workspaceRoot: string) {
     if (checked.has(key)) continue;
     checked.add(key);
     for (let i = 0; i < trials; i++) {
+      let output = '',
+        errors = '';
       const probe = await runProbe({
         workspaceRoot,
         probeType,
         sequence,
         victimFile: sequence.includes(victimFile) ? victimFile : sequence.at(-1),
         timeoutMs: input.probeTimeoutMs,
+        onOutput: (tap, stderr) => {
+          output = tap;
+          errors = stderr;
+        },
       });
+      input.audit?.probe(sequence, probe.passed, output, errors);
       if (!probe.passed) return probeType + ' ' + probe.victimStatus;
     }
   }
@@ -198,7 +211,8 @@ async function repair(input: RepairInput, worktreePath: string) {
     timeoutSec,
     vortexEnv,
   });
-  if (reply.status === 'POLICY_VIOLATION') return violation(['Repair adapter denied the operation']);
+  if (reply.status === 'POLICY_VIOLATION')
+    return violation(['Repair adapter denied the operation']);
   if (reply.status !== 'SUCCESS')
     return result(reply.status, 'ABSTAINED', ['Repair adapter did not complete']);
   if (input.requireVortex && reply.vortex_passed === undefined)
@@ -225,7 +239,9 @@ async function repair(input: RepairInput, worktreePath: string) {
   if (!diff.ok) return violation(diff.violations.map(clean), modifiedFiles.map(clean));
   if (!modifiedFiles.length) return result('NO_CHANGE', 'ABSTAINED', ['Empty candidate']);
   if (!unifiedDiff || unifiedDiff !== clean(unifiedDiff)) return violation(['Unsafe patch']);
+  input.audit?.diff(unifiedDiff);
   const failure = await verifyTests(input, worktreePath);
+  if (input.audit && !input.audit.intact()) return violation(['Oracle inventory changed']);
   if (failure) return result('NO_CHANGE', 'REJECTED_TESTS_FAILED', [failure], modifiedFiles);
   const gate = await gateFor(input, worktreePath);
   if (gate.passed !== true || (input.sonarClient && gate.status !== 'OK'))

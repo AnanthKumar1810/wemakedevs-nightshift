@@ -10,7 +10,75 @@
   <body>
     <header><strong>FalsifyShift</strong><span>LOCAL / READ ONLY</span></header>
     <main>
-      <h1>Which test changed the result?</h1>
+      <small class="eyebrow">15-second overview · Recorded experiments</small>
+      <h1>Why did a ₹100 coffee cost ₹70?</h1>
+      <div class="overview">
+        <div>
+          <small>Problem</small><b>₹30 undercharge</b>Checkout passes alone. Rerunning it hides the
+          failure.
+        </div>
+        <div>
+          <small>Confirmed cause</small><b>Shared price cache</b>A promotion test leaves a price
+          behind.
+        </div>
+        <div>
+          <small>Probes saved</small><b id="saving">Loading…</b>Checkout with a correct hint. Wrong
+          hints saved nothing.
+        </div>
+        <div>
+          <small>Separate repair trial</small><b id="guard">Loading…</b><output id="veto"></output>
+        </div>
+      </div>
+      <details id="rubric">
+        <summary>ForgeHacks evidence · Five criteria, 20% each</summary>
+        <ol>
+          <li>Impact and relevance · <a href="/checkout.json">Checkout diagnosis</a></li>
+          <li>
+            Technical implementation and AI ·
+            <a href="/semantic-strong.json" id="aiScore">Model benchmark</a>
+          </li>
+          <li>
+            Innovation · <a href="/repair-freeform.json">Rejected edits and protected tests</a>
+          </li>
+          <li>Execution · <a href="/validation.json" id="testScore">Validation</a></li>
+          <li>Presentation · <a href="/architecture.svg">Decision boundary diagram</a></li>
+        </ol>
+      </details>
+      <details id="free">
+        <summary>Free-form repair · Two attempts on a tenant price leak</summary>
+        <p>
+          Local 7B model · Separate tea pricing fixture. A hyphen can join different tenant and
+          product pairs into the same string.
+        </p>
+        <div id="edits"></div>
+        <b id="integrity"></b>
+        <p><a href="/repair-freeform.json">Inspect every probe and hash</a></p>
+      </details>
+      <details id="scaling">
+        <summary>Model comparison · Probes, time and position bias</summary>
+        <p id="baseline"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Strategy</th>
+              <th>Probes</th>
+              <th>Seconds</th>
+              <th>Correct</th>
+            </tr>
+          </thead>
+          <tbody id="scores"></tbody>
+        </table>
+        <p id="economics"></p>
+      </details>
+      <details>
+        <summary>Architecture · Who decides?</summary>
+        <a href="/architecture.svg"
+          ><img
+            src="/architecture.svg"
+            alt="AI proposes. Deterministic controls decide. Open diagram full size."
+        /></a>
+      </details>
+      <h2 class="live">Run a fresh investigation</h2>
       <p>Compare suggestions against fresh Node processes. Each condition runs twice.</p>
       <form>
         <label
@@ -60,7 +128,7 @@
         <div id="links"></div>
       </section>
       <details id="repair">
-        <summary>Recorded repair · tenant price isolation</summary>
+        <summary>Constrained baseline · Seven choices, 1.5B model</summary>
         <p>
           A separate local model experiment. Each attempt ran in a fresh Git worktree. No patch was
           applied here.

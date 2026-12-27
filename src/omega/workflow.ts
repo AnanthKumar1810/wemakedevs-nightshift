@@ -36,6 +36,7 @@ export type WorkflowOptions = Parameters<typeof diagnoseOrderDependency>[0] & {
   runId?: string;
   storePath: string;
   model?: ProviderOptions;
+  adaptiveTriage?: boolean;
   sonarClient?: Pick<SonarClient, 'fetchOpenIssues'>;
   repairConfig?: Omit<
     RepairInput,
@@ -46,6 +47,7 @@ export type WorkflowOptions = Parameters<typeof diagnoseOrderDependency>[0] & {
 };
 const decisions = z.object({
   triage: TriageDecisionSchema,
+  revisedTriage: TriageDecisionSchema.optional(),
   diagnosis: DiagnosisSchema,
   investigator: InvestigatorDecisionSchema,
   repairResult: RepairResultSchema,
@@ -93,6 +95,26 @@ function operations(
       const { diagnosis, history } = await diagnoseOrderDependency({
         ...o,
         preferredPredecessors: selectedPredecessors,
+        reviseSelection: o.adaptiveTriage
+          ? async (passedSubset) => {
+              try {
+                state.revisedTriage = await agents.triage(
+                  incident,
+                  victimFile,
+                  candidatePredecessors,
+                  {
+                    observed:
+                      'Full sequence fails, but the suggested subset passed. Suggest a different subset.',
+                    passedSubset,
+                  },
+                );
+                return state.revisedTriage.selectedPredecessors;
+              } catch {
+                // A second model call is optional. Continue with the complete candidate set.
+                return [];
+              }
+            }
+          : o.reviseSelection,
       });
       state.diagnosis = diagnosis;
       state.investigator = await agents.investigate(diagnosis, history.length);
@@ -117,7 +139,13 @@ function operations(
         state.repairResult = { status: 'NO_CHANGE', modifiedFiles: [] };
         state.verificationVerdict = {
           status: 'ABSTAINED',
-          reasons: ['Repair ineligible, unrequested or unconfigured'],
+          reasons: [
+            !diagnosis.repairEligible
+              ? 'Diagnosis does not permit repair'
+              : !state.investigator?.requestRepair
+                ? 'Investigator did not request a repair'
+                : 'Repair disabled or missing required write scope, integration or revision checks',
+          ],
           sonarGateStatus: 'NOT_CHECKED',
         };
       }
@@ -149,6 +177,7 @@ function bindInput(o: WorkflowOptions) {
         controlFile,
         candidatePredecessors,
         budget,
+        adaptiveTriage: o.adaptiveTriage || undefined,
         allowed: repairConfig?.allowedWritePrefixes,
         protected: repairConfig?.protectedTestFiles,
         patch: repairConfig?.patchOutputPath,

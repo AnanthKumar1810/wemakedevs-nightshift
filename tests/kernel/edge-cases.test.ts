@@ -156,3 +156,32 @@ test('E30 unrelated skipped file does not hide sweep failure or validate a direc
     (await runProbe({ ...req, sequence })).failureFingerprint,
   );
 });
+
+test('A passing hint can trigger one revised experiment, never a verdict by itself', async () => {
+  for (const answer of [['b'], ['fabricated'], ['a'], ['b', 'a'], []]) {
+    let calls = 0;
+    const { diagnosis, history } = await diagnose({
+      ...base,
+      candidatePredecessors: ['a', 'b', 'c'],
+      preferredPredecessors: ['a'],
+      runner: simulate((files) => files.includes('b')),
+      reviseSelection: async (prior) => {
+        calls++;
+        assert.deepEqual(prior, ['a']);
+        return answer;
+      },
+    });
+    assert.equal(calls, 1);
+    assert.deepEqual(diagnosis.polluterFiles, ['b']);
+    assert.ok(history.every((p) => !p.sequence.includes('fabricated')));
+    for (const type of ['CTRL', 'REV']) assert.ok(history.some((p) => p.probeType === type));
+  }
+});
+test('A correct shortcut needs no second opinion', async () => {
+  await diagnose({
+    ...base,
+    preferredPredecessors: ['a'],
+    runner: simulate((files) => files.includes('a')),
+    reviseSelection: async () => assert.fail('unnecessary retry'),
+  });
+});

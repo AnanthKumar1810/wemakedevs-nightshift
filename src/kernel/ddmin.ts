@@ -15,6 +15,8 @@ interface Investigation {
   controlFile: string;
   candidatePredecessors: string[];
   preferredPredecessors?: string[];
+  // Called at most once, only after a proposed shortcut passed unexpectedly.
+  reviseSelection?: (passedSubset: string[]) => Promise<string[]>;
   runner?: (request: ProbeRequest) => Promise<Observation>;
   budget: { maxProbes: number; trialsPerCondition?: number; timeoutMs?: number };
 }
@@ -185,12 +187,23 @@ export async function diagnoseOrderDependency(input: Investigation) {
     }
     // AI can suggest a shortcut but cannot remove candidates from the baseline.
     const preferred = prefix.filter((file) => input.preferredPredecessors?.includes(file));
-    const usePreferred =
-      preferred.length > 0 &&
-      preferred.length < prefix.length &&
-      room() >= 4 * trials &&
-      (await reproduces(preferred));
-    const minimal = await minimize(usePreferred ? preferred : prefix, reproduces);
+    let search = prefix;
+    if (preferred.length && preferred.length < prefix.length && room() >= 4 * trials) {
+      if (await reproduces(preferred)) search = preferred;
+      else if (input.reviseSelection && room() >= 5 * trials) {
+        const next = await input.reviseSelection([...preferred]);
+        const ordered = prefix.filter((f) => next.includes(f));
+        if (
+          ordered.length &&
+          ordered.length < prefix.length &&
+          JSON.stringify(ordered) === JSON.stringify(next) &&
+          JSON.stringify(next) !== JSON.stringify(preferred) &&
+          (await reproduces(ordered))
+        )
+          search = ordered;
+      }
+    }
+    const minimal = await minimize(search, reproduces);
     if (minimal.includes(control)) throw new Uncertain('Control overlaps polluters');
     if (await passes('ORD', [...minimal, victim]))
       throw new Uncertain('Forward failure disappeared');

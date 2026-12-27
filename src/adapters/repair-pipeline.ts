@@ -330,14 +330,17 @@ export async function executeBoundedRepair(input: RepairInput) {
   if (input.diagnosis.repairEligible !== true)
     return result('NO_CHANGE', 'ABSTAINED', ['Ineligible diagnosis']);
   if (!safeScope(input)) return violation(['Invalid or overlapping write and test scope']);
+  let phase = 'reserve operation';
   try {
     const reservation = reserve(input);
     if (reservation?.previous) {
       const previous = reservation.previous;
+      phase = 'restore patch';
       if (previous.patchContent && input.patchOutputPath)
         publish(input.patchOutputPath, input.repoRoot, previous.patchContent, true);
       return previous;
     }
+    phase = 'create isolated checkout';
     const tree = await createIsolatedWorktree(
       input.repoRoot,
       input.worktreeId ?? randomUUID(),
@@ -345,17 +348,25 @@ export async function executeBoundedRepair(input: RepairInput) {
     );
     let outcome;
     try {
+      phase = 'apply or check repair';
       outcome = await repair(input, tree);
     } finally {
-      await removeIsolatedWorktree(input.repoRoot, tree);
+      try {
+        await removeIsolatedWorktree(input.repoRoot, tree);
+      } catch {
+        phase = 'clean up isolated checkout';
+        throw new Error('Cleanup failed');
+      }
     }
     // Persist the verified result before the externally visible publication.
+    phase = 'persist repair receipt';
     reservation?.save(outcome);
+    phase = 'publish patch';
     if (outcome.patchContent && input.patchOutputPath)
       publish(input.patchOutputPath, input.repoRoot, outcome.patchContent);
     return outcome;
   } catch (error) {
     if (error instanceof RepairPendingError) throw error;
-    return result('UNAVAILABLE', 'ABSTAINED', ['Repair, cleanup or export failed']);
+    return result('UNAVAILABLE', 'ABSTAINED', ['Could not ' + phase]);
   }
 }

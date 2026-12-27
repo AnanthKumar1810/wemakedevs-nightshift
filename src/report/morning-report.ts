@@ -93,15 +93,24 @@ export function appendRunLog(outputDir: string, entry: RunLogEntry, logBaseName 
   append(base + '.log', humanLogLine(e));
   return e;
 }
+import type { Job } from '../patrol/incident.js';
+
 export type Finding = Pick<
   WorkflowExecutionResult,
   | 'triage'
+  | 'revisedTriage'
   | 'diagnosis'
   | 'repairResult'
   | 'verificationVerdict'
   | 'verifierReview'
   | 'patchContent'
-> & { probeCounts: Record<string, number>; testId: string };
+> & {
+  probes?: Job['evidence'];
+  decisionSource?: string;
+  investigator?: WorkflowExecutionResult['investigator'];
+  probeCounts: Record<string, number>;
+  testId: string;
+};
 export interface Summary {
   runId: string;
   startedAtUtc: string;
@@ -133,7 +142,10 @@ function metrics(s: Summary) {
     Elapsed: `${Math.floor(seconds / 3600)}h ${Math.floor(seconds / 60) % 60}m ${seconds % 60}s`,
     Sweeps: s.sweepsExecuted,
     Incidents: s.incidents.length,
-    Falsified: s.incidents.reduce((sum, i) => sum + i.diagnosis.falsifiedHypotheses.length, 0),
+    'Kernel alternatives ruled out': s.incidents.reduce(
+      (sum, i) => sum + i.diagnosis.falsifiedHypotheses.length,
+      0,
+    ),
     'Verified patches': approvedCount,
     'Rejected / abstained': s.incidents.length - approvedCount,
     'Sonar gate': s.sonarGateStatus,
@@ -141,13 +153,52 @@ function metrics(s: Summary) {
     'Human intervention': s.humanIntervention,
   };
 }
-const matrix = ['ISO', 'ORD', 'REV', 'CTRL'];
+const labels = {
+  ISO: 'Run alone',
+  ORD: 'Original or reduced order',
+  DDMIN: 'Test a subset',
+  REV: 'Victim first',
+  CTRL: 'Unrelated predecessor',
+};
+const matrix = Object.keys(labels);
 function evidence(i: Finding) {
-  const { diagnosis: d } = i;
-  const proposed = i.triage.hypotheses.map((x) => h(x.claim)).join(' · ');
+  const d = i.diagnosis;
+  const probes = i.probes ?? [];
+  const refs = (onlyIsolation: boolean) =>
+    probes.flatMap((p, n) => (!onlyIsolation || p.probeType === 'ISO' ? ['P' + (n + 1)] : []));
+  const proposed = i.triage.hypotheses
+    .map((x, n) => {
+      const ids = x.kind === 'SONAR_DEBT' ? [] : refs(x.kind !== 'ORDER_DEPENDENCY');
+      return `<li><b>A${n + 1} · ${h(x.kind)}</b> ${h(x.claim)}
+      <br><small>${ids.length ? 'Related observations · ' + ids.join(', ') : 'No linked observations'}</small></li>`;
+    })
+    .join('');
+  const rows = probes
+    .map(
+      (p, n) =>
+        `<tr><td>P${n + 1}</td><td>${h(labels[p.probeType as keyof typeof labels] ?? p.probeType)}</td>
+     <td>${p.sequence.map(h).join(' → ')}</td>
+     <td>${h(p.victimStatus)} · ${Math.round(p.durationMs)} ms
+     <details><summary>Trace</summary>${h(p.utc)}<br>Output hash · ${h(p.stdoutHash)}
+     <br>Failure fingerprint · ${h(p.failureFingerprint ?? 'none')}</details></td></tr>`,
+    )
+    .join('');
   const rejected = d.falsifiedHypotheses.map((x) => '<del>' + h(x.claim) + '</del>').join(' · ');
-  return `<article><h3>${h(i.testId)} · ${h(d.verdict)}</h3><p>Proposed · ${proposed}</p><p>${rejected}</p><strong>${h(d.polluterFiles.join(', '))}</strong> ${h(d.evidenceSummary)}
- <table><caption>Diagnostic probe counts</caption><tr><th>ISO</th><th>ORD</th><th>REV</th><th>CTRL</th></tr><tr>${matrix.map((k) => '<td>' + h(String(i.probeCounts[k] ?? 0)) + '</td>').join('')}</tr></table><small>ISO alone · ORD after predecessors · REV in reverse · CTRL after an unrelated test</small></article>`;
+  return `<article><small>${h(i.decisionSource ?? 'Provider unspecified')} · ${h(i.triage.priority)}</small>
+    <h3>${h(i.testId)} · ${h(d.verdict)}</h3>
+    <strong>${h(d.polluterFiles.join(' → '))}</strong><p>${h(d.evidenceSummary)}</p>
+    <p><b>Kernel alternatives ruled out in these trials</b><br>${rejected || 'None'}</p>
+    <details><summary>Agent suggestions · individual claims remain unverified</summary>
+    <p>Priority candidates · ${h(i.triage.selectedPredecessors.join(' → '))}</p>
+    <p>${h(i.triage.rationale)}</p><ol>${proposed}</ol>
+    ${i.revisedTriage ? '<p>Revised candidates after passing subset · ' + h(i.revisedTriage.selectedPredecessors.join(' → ')) + '</p>' : ''}
+    ${i.investigator ? '<p>Investigator · ' + h(i.investigator.rootCauseExplanation) + '</p>' : ''}
+    <p>Verifier · ${h(i.verifierReview.recommendedStatus)} · ${h(i.verifierReview.nextHumanAction)}</p></details>
+    <table><caption>Diagnostic probe counts</caption><tr>${matrix.map((k) => '<th>' + k + '</th>').join('')}</tr>
+    <tr>${matrix.map((k) => '<td>' + String(i.probeCounts[k] ?? 0) + '</td>').join('')}</tr></table>
+    <small>ISO alone · ORD ordered · DDMIN subset · REV victim first · CTRL unrelated test</small>
+    <details><summary>Inspect ${probes.length} recorded probes</summary>
+    ${rows ? '<table><thead><tr><th>ID</th><th>Experiment</th><th>Execution order</th><th>Outcome</th></tr></thead><tbody>' + rows + '</tbody></table>' : 'No individual records available.'}</details></article>`;
 }
 function review(i: Finding) {
   const r = i.repairResult;
@@ -159,7 +210,7 @@ function review(i: Finding) {
 function refusal(i: Finding) {
   const v = i.verificationVerdict,
     r = i.verifierReview;
-  return `${i.testId} · ${i.diagnosis.verdict} · ${i.repairResult.status} · checks ${v.status} · review ${r.recommendedStatus} · ${[...v.reasons, ...r.additionalConcerns, r.nextHumanAction].join(' ')}`;
+  return `${i.testId} · ${i.diagnosis.verdict} · ${i.repairResult.status} · checks ${v.status} · review ${r.recommendedStatus} · ${[...new Set([...v.reasons, ...r.additionalConcerns, r.nextHumanAction])].join(' ')}`;
 }
 function timeline(rows: RunLogEntry[]) {
   const buttons = ['All', 'Triage', 'Investigate', 'Repair', 'Verify', 'Patrol']
@@ -183,15 +234,16 @@ function timeline(rows: RunLogEntry[]) {
     '</tbody></table>'
   );
 }
-const style = `*{box-sizing:border-box}body{background:#101920;color:#ecf3f5;font:16px/1.55 system-ui;max-width:1050px;margin:auto;padding:4vw;overflow-wrap:anywhere}header,article{background:#192831;border-radius:16px;padding:20px;margin:12px 0}header{border-top:4px solid #69dfc1}h1,h2,b,caption{color:#80e2cf}h2{margin-top:2em}del{color:#f3b598}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px}strong{display:block;font-size:1.2em}table{width:100%;text-align:left;border-collapse:collapse}td,th{border-bottom:1px solid #38505d;padding:7px}button{background:#b4efe5;border:0;border-radius:6px;padding:9px;margin:3px;cursor:pointer}pre{white-space:pre-wrap}.hidden{display:none}summary{cursor:pointer}button:hover,button:focus-visible{background:white}button[aria-pressed=true]{background:#f3b598}h1{font-size:clamp(1.45rem,4vw,2.3rem);line-height:1.2;margin:.3em 0}h2{font-weight:600;font-size:1.35rem}h3{font:600 1rem ui-monospace,monospace}header p{font:13px/1.65 ui-monospace,monospace;color:#aac4cc}.stats>div{background:#101920;padding:12px;border-radius:8px;font-size:.85rem;color:#b7ccd2}.stats strong{font-variant-numeric:tabular-nums;color:white}caption{text-align:left;font-size:.85rem}small{font-size:.85rem;color:#b7ccd2}td{font-size:.88rem;font-variant-numeric:tabular-nums}article table{table-layout:fixed}tr[data-phase] td:first-child{white-space:nowrap}@media(max-width:540px){body{padding:12px}header,article{padding:12px}.stats{grid-template-columns:1fr 1fr;gap:6px}td,th{font-size:.75rem;padding:4px}}`;
+const style = `*{box-sizing:border-box}body{background:#101920;color:#ecf3f5;font:16px/1.55 system-ui;max-width:1050px;margin:auto;padding:4vw;overflow-wrap:anywhere}header,article{background:#192831;border-radius:16px;padding:20px;margin:12px 0}header{border-top:4px solid #69dfc1}h1,h2,b,caption{color:#80e2cf}h2{margin-top:2em}del{color:#f3b598}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px}strong{display:block;font-size:1.2em}table{width:100%;text-align:left;border-collapse:collapse}td,th{border-bottom:1px solid #38505d;padding:7px}button{background:#b4efe5;border:0;border-radius:6px;padding:9px;margin:3px;cursor:pointer}pre{white-space:pre-wrap}.hidden{display:none}summary{cursor:pointer;color:#9cead9;padding:10px 0}details[open]{border-left:2px solid #508979;padding-left:12px}summary:focus-visible{outline:2px solid #f3b598}button:hover,button:focus-visible{background:white}button[aria-pressed=true]{background:#f3b598}h1{font-size:clamp(1.45rem,4vw,2.3rem);line-height:1.2;margin:.3em 0}h2{font-weight:600;font-size:1.35rem}h3{font:600 1rem ui-monospace,monospace}header p{font:13px/1.65 ui-monospace,monospace;color:#aac4cc}.stats>div{background:#101920;padding:12px;border-radius:8px;font-size:.85rem;color:#b7ccd2}.stats strong{font-variant-numeric:tabular-nums;color:white}caption{text-align:left;font-size:.85rem}small{font-size:.85rem;color:#b7ccd2}td{font-size:.88rem;font-variant-numeric:tabular-nums}article table{table-layout:fixed}tr[data-phase] td:first-child{white-space:nowrap}@media(max-width:540px){body{padding:12px}header,article{padding:12px}.stats{grid-template-columns:1fr 1fr;gap:6px}td,th{font-size:.75rem;padding:4px}}`;
 const script = `for(const b of document.querySelectorAll('button'))b.onclick=()=>{for(const button of document.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button===b));for(const row of document.querySelectorAll('[data-phase]'))row.classList.toggle('hidden',b.dataset.filter!=='all'&&b.dataset.filter!==row.dataset.phase)}`;
 function markdown(i: Finding) {
   return [
     '## ' + i.testId + ' · ' + i.diagnosis.verdict,
     i.diagnosis.evidenceSummary,
     i.diagnosis.polluterFiles.join(', '),
-    'Proposed · ' + i.triage.hypotheses.map((x) => x.claim).join(', '),
-    'Falsified · ' + i.diagnosis.falsifiedHypotheses.map((x) => x.claim).join(', '),
+    'Agent suggestions (unverified) · ' + i.triage.hypotheses.map((x) => x.claim).join(', '),
+    'Kernel alternatives ruled out · ' +
+      i.diagnosis.falsifiedHypotheses.map((x) => x.claim).join(', '),
     matrix.map((k) => k + ' ' + (i.probeCounts[k] ?? 0)).join(' / '),
     approved(i)
       ? 'Review · ' + (i.repairResult.branchOrPatchPath ?? 'inline diff in HTML')
@@ -214,7 +266,7 @@ export function generateMorningReport(s: Summary, outputDir = 'runs') {
      .map((i) => '<article>' + h(refusal(i)) + '</article>')
      .join('') || 'No withheld candidates.'
  }
- <h2>Overnight Timeline</h2>${timeline(s.timeline)}<script>${script}</script></body></html>`;
+ <h2>Overnight Timeline</h2><p><a style="color:#9cead9" href="morning-report.md" download>Download report (Markdown)</a></p>${timeline(s.timeline)}<script>${script}</script></body></html>`;
   const md = [
     '# ' + title,
     period,

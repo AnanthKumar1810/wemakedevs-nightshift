@@ -166,11 +166,19 @@ function freshDemo(dir: string, id: string, stub: boolean): Job {
   git('init', '-q', '-b', 'main');
   git('add', '.');
   git('-c', 'user.name=Demo', '-c', 'user.email=demo@example.org', 'commit', '-qm', 'Fixture');
+  const prefix = [
+    folder + '/03-flag-enable.test.mjs',
+    polluter,
+    folder + '/04-rate-override.test.mjs',
+  ];
+  const fixture = target(root);
+  fixture.testFiles = [victim, ...prefix];
+  fixture.protectedTestFiles = [...fixture.testFiles, control];
   return {
     offline: stub,
     probeCounts: {},
-    target: target(root),
-    prefix: [polluter],
+    target: fixture,
+    prefix,
     incident: {
       id,
       repoPath: root,
@@ -178,7 +186,7 @@ function freshDemo(dir: string, id: string, stub: boolean): Job {
       source: 'sweep',
       testId: victim,
       failureFingerprint: 'cache-order-demo',
-      rawLogSnippet: 'Check the shared cache in both orders',
+      rawLogSnippet: 'Checkout expected 100 but observed 70 in the original order',
     },
   };
 }

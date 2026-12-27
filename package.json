@@ -6,11 +6,13 @@
     "start": "node --import tsx src/demo.ts",
     "typecheck": "tsc --noEmit",
     "demo": "node --import tsx src/demo.ts",
-    "test": "node --import tsx --test \"tests/**/*.test.ts\"",
+    "test": "node --import tsx --test --test-concurrency=3 \"tests/**/*.test.ts\"",
     "test:coverage": "c8 --all --include \"src/**/*.ts\" --reporter=text --reporter=lcovonly npm test",
     "nightshift": "node --import tsx src/cli/main.ts",
     "demo:pull-the-plug": "node --import tsx src/cli/main.ts demo:pull-the-plug",
-    "verify-run": "node --import tsx src/cli/main.ts verify-run"
+    "verify-run": "node --import tsx src/cli/main.ts verify-run",
+    "benchmark": "node --import tsx scripts/paired.mjs",
+    "judge": "node --import tsx --test --test-name-pattern=\"^W0[1235] \" tests/omega/workflow.test.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0",
@@ -19,6 +21,7 @@
   "devDependencies": {
     "@types/node": "^22.15.21",
     "c8": "12.0.0",
+    "lru-cache": "11.6.6",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   }

@@ -67,7 +67,10 @@ export async function telemetry(o: PatrolOptions, sha: string, target: SweepTarg
     o.sonarClient?.fetchOpenIssues().catch(() => undefined),
     o.tirionAdapter?.readCiFailures(target.workspaceRoot).catch(() => undefined),
   ]);
-  const status = gate?.status ?? 'UNAVAILABLE';
+  const status =
+    gate?.status === 'OK' && 'analyzedRevision' in gate && gate.analyzedRevision !== sha
+      ? 'STALE_SHA_MISMATCH'
+      : (gate?.status ?? 'UNAVAILABLE');
   const tickets = new Map<string, Ticket>();
   const batch: [string, Ticket][] = [];
   const unique = (file: string) =>
@@ -81,7 +84,7 @@ export async function telemetry(o: PatrolOptions, sha: string, target: SweepTarg
   )
     for (const issue of issues?.issues ?? [])
       if (unique(issue.filePath)) tickets.set(issue.filePath, { source: 'sonar' });
-  for (const row of ci?.failures ?? []) {
+  for (const row of ci?.available ? ci.failures : []) {
     if (!row || typeof row !== 'object') continue;
     const r = row as Record<string, unknown>;
     if (
@@ -104,7 +107,7 @@ export async function telemetry(o: PatrolOptions, sha: string, target: SweepTarg
     tickets,
     batch,
     status,
-    detail: `model=${model} gate=${status} issues=${issues?.issues.length ?? 'unavailable'} CI=${ci?.available ? ci.failures.length : 'unavailable'}`,
+    detail: `model=${model} gate=${status} issues=${issues?.issues.length ?? 'unavailable'} CI=${ci?.available ? ci.failures.length : 'unavailable'} accepted=${batch.length} revision=${sha}`,
   };
 }
 function begin(o: PatrolOptions, dir: string) {

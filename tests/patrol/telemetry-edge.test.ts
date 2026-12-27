@@ -126,3 +126,13 @@ test('CI batch preserves simultaneous fingerprints and skips unversioned claims'
   assert.equal(data.batch.length, 2);
   assert.notEqual(data.batch[0][1].fingerprint, data.batch[1][1].fingerprint);
 });
+
+test('Stale Sonar and unavailable CI never present as fresh evidence', async () => {
+  const row = { testId: checkout, sha, failureFingerprint: fingerprint };
+  const config = options([], other);
+  config.tirionAdapter!.readCiFailures = async () => ({ available: false, failures: [row] });
+  const measured = await telemetry(config, sha, target);
+  assert.equal(measured.status, 'STALE_SHA_MISMATCH');
+  assert.equal(measured.batch.length, 0);
+  assert.match(measured.detail, /CI=unavailable accepted=0/);
+});

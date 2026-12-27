@@ -139,3 +139,33 @@ test('E22 ENOSPC mid-write leaves the prior checkpoint intact and cleans partial
   atomic(file, '{"seq":2}');
   assert.equal(readFileSync(file, 'utf8'), '{"seq":2}');
 });
+
+test('Decision explanations and per-probe traces are safe and independently labelled', async (t) => {
+  const { runCli } = await import('../../src/cli/nightshift.js');
+  const dir = temp(t);
+  const result = await runCli(
+    [
+      'demo:pull-the-plug',
+      '--offline-stub',
+      '--output-dir',
+      dir,
+      '--pause-after-investigate-ms',
+      '0',
+    ],
+    { print: () => {} },
+  );
+  assert.equal(result, 0);
+  const html = readFileSync(join(dir, 'pull-the-plug-report', 'morning-report.html'), 'utf8');
+  for (const fact of [
+    'Scripted offline replay',
+    'Kernel alternatives ruled out',
+    'individual claims remain unverified',
+    'P1',
+    'Failure fingerprint',
+    'Test a subset',
+    'DDMIN',
+    'Download report',
+    'CONFIRMED_POLLUTER',
+  ])
+    assert.ok(html.includes(fact), fact);
+});

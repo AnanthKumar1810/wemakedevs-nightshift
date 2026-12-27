@@ -50,7 +50,16 @@ export interface Job {
   offline: boolean;
   baseline?: string;
   attempts?: number;
-  evidence?: object[];
+  evidence?: Array<{
+    probeType: string;
+    sequence: string[];
+    exitCode: number;
+    stdoutHash: string;
+    durationMs: number;
+    victimStatus: string;
+    failureFingerprint?: string;
+    utc: string;
+  }>;
 }
 function pathFor(store: string, id: string) {
   return join(dirname(store), '.state', digest(store, id) + '.json');
@@ -132,6 +141,7 @@ export async function investigate(
       trialsPerCondition: Math.min(5, 2 + (job.attempts ?? 0)),
       timeoutMs: target.timeoutMs,
     },
+    adaptiveTriage: !job.offline && process.env.OMEGA_ADAPTIVE_TRIAGE === '1',
     model: { provider: services.modelProvider },
     sonarClient: services.sonarClient,
     repairConfig: repair(job, storePath, services),
@@ -168,5 +178,15 @@ export async function investigate(
   const result = prior
     ? await resumeIncidentWorkflow(runId, options)
     : await runIncidentWorkflow(options);
-  return { ...result, testId: incident.testId, probeCounts: job.probeCounts };
+  return {
+    ...result,
+    testId: incident.testId,
+    probeCounts: job.probeCounts,
+    probes: job.evidence ?? [],
+    decisionSource: job.offline
+      ? 'Scripted offline replay'
+      : services.modelProvider
+        ? 'Injected provider'
+        : 'Omega provider',
+  };
 }

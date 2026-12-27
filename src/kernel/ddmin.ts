@@ -171,7 +171,16 @@ export async function diagnoseOrderDependency(input: Investigation) {
     if (isolated < trials)
       return finish('INTRINSIC_FLAKE', 'Mixed isolated trials', 'INTRINSIC_FLAKE');
     const room = () => input.budget.maxProbes - history.length;
-    const reproduces = async (part: string[]) => !(await passes('DDMIN', [...part, victim]));
+    // Reuse only completed elimination trials inside this incident. The final
+    // forward, reversed and negative-control sequences always run afresh.
+    const eliminated = new Set<string>();
+    const reproduces = async (part: string[]) => {
+      const key = JSON.stringify(part);
+      if (eliminated.has(key)) return false;
+      const failed = !(await passes('DDMIN', [...part, victim]));
+      if (!failed) eliminated.add(key);
+      return failed;
+    };
     if (await passes('ORD', [...prefix, victim])) {
       // Leave-one-out checks can reveal a masking test, but cannot establish
       // the original incident. Do not authorize repair from this signal.
@@ -187,10 +196,17 @@ export async function diagnoseOrderDependency(input: Investigation) {
     }
     // AI can suggest a shortcut but cannot remove candidates from the baseline.
     const preferred = prefix.filter((file) => input.preferredPredecessors?.includes(file));
+    // At length m the reducer tries at most 2+4+...+m partitions
+    // (and their complements), and can shrink at most once per length.
+    // Cap by the number of distinct proper subsets for small m.
+    let reserve = 3;
+    for (let m = 2; m <= prefix.length && reserve * trials <= room(); m++)
+      reserve += Math.min(2 ** Math.min(30, m) - 2, 6 * m);
+    const spare = () => room() >= (reserve + 1) * trials;
     let search = prefix;
-    if (preferred.length && preferred.length < prefix.length && room() >= 4 * trials) {
+    if (preferred.length && preferred.length < prefix.length && spare()) {
       if (await reproduces(preferred)) search = preferred;
-      else if (input.reviseSelection && room() >= 5 * trials) {
+      else if (input.reviseSelection && spare()) {
         const next = await input.reviseSelection([...preferred]);
         const ordered = prefix.filter((f) => next.includes(f));
         if (

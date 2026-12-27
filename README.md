@@ -27,9 +27,13 @@ Expand **Agent suggestions** and **Inspect recorded probes** in the generated HT
 the suggestion with the observations. The offline walkthrough uses scripted suggestions.
 For a real CPU model or an Omega-compatible server, follow the [review guide](docs/forgehacks.md).
 
-On the checkout fixture a correct single-file hint took **14 probes**, an incorrect one took **20**,
+On the checkout fixture a correct single-file hint took **14 probes**, incorrect hints took **18 or 20**,
 and unguided reduction took **18**. All four paths isolated the same file. These are controlled
 comparisons of possible choices. They do not establish a general speedup.
+
+**Try it locally** with Node 24. Run `npm ci --ignore-scripts` and `npm run workbench`, then open [the investigation workbench](http://127.0.0.1:4178/). Compare checkout with a wrong hint, inspect the probe order, and export the evidence. The default run reopens a SQLite checkpoint. Repairs are disabled.
+
+In [12 anonymous cases](evidence/forgehacks/blind.json), the small model selected the writer 4 times. All three strategies reached 12 correct diagnoses. Exact variable matching used the fewest probes. [Methods, timings and limitations](docs/forgehacks.md#blind-selection-experiment).
 
 ## The problem
 

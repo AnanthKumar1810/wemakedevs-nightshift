@@ -93,7 +93,7 @@ export async function runCase(kind: Kind, variant: number, select?: Selector) {
       victimFile: victim,
       candidatePredecessors: candidates,
       controlFile: control,
-      budget: { maxProbes: 100, trialsPerCondition: 2 },
+      budget: { maxProbes: 512, trialsPerCondition: 2 },
     };
     const replay = async () =>
       runProbe({

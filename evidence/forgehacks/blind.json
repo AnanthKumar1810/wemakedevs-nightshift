@@ -1,0 +1,420 @@
+{
+  "node": "v24.24.0",
+  "modelSha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "top1": 4,
+  "summary": {
+    "unguided": {
+      "correct": 12,
+      "probes": 208,
+      "totalMs": 33282
+    },
+    "model": {
+      "correct": 12,
+      "probes": 200,
+      "totalMs": 52791
+    },
+    "symbol": {
+      "correct": 12,
+      "probes": 168,
+      "totalMs": 28244
+    }
+  },
+  "rows": [
+    {
+      "prompt": "A: globalThis.price0='70'\nB: globalThis.tax0='70'\nC: globalThis.fee0='70'\nV: assert.equal(globalThis.tax0 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "B",
+      "inferenceMs": 1204,
+      "unguided": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 18,
+        "elapsedMs": 2511,
+        "correct": true
+      },
+      "model": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 1985,
+        "correct": true
+      },
+      "symbol": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2178,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: globalThis.price1='70'\nB: globalThis.tax1='70'\nC: globalThis.fee1='70'\nV: assert.equal(globalThis.fee1 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "C",
+      "inferenceMs": 874,
+      "model": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 20,
+        "elapsedMs": 3017,
+        "correct": true
+      },
+      "symbol": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2026,
+        "correct": true
+      },
+      "unguided": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 20,
+        "elapsedMs": 2667,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: globalThis.price2='70'\nB: globalThis.tax2='70'\nC: globalThis.fee2='70'\nV: assert.equal(globalThis.price2 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "A",
+      "inferenceMs": 1145,
+      "symbol": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2168,
+        "correct": true
+      },
+      "unguided": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2180,
+        "correct": true
+      },
+      "model": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 16,
+        "elapsedMs": 2458,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: process.env.price3='70'\nB: process.env.tax3='70'\nC: process.env.fee3='70'\nV: assert.equal(process.env.fee3 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "C",
+      "inferenceMs": 868,
+      "unguided": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 20,
+        "elapsedMs": 2775,
+        "correct": true
+      },
+      "model": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 20,
+        "elapsedMs": 3626,
+        "correct": true
+      },
+      "symbol": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 3252,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: process.env.price4='70'\nB: process.env.tax4='70'\nC: process.env.fee4='70'\nV: assert.equal(process.env.price4 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "A",
+      "inferenceMs": 1322,
+      "model": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 16,
+        "elapsedMs": 3837,
+        "correct": true
+      },
+      "symbol": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2514,
+        "correct": true
+      },
+      "unguided": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2205,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: process.env.price5='70'\nB: process.env.tax5='70'\nC: process.env.fee5='70'\nV: assert.equal(process.env.tax5 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "B",
+      "inferenceMs": 1226,
+      "symbol": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2040,
+        "correct": true
+      },
+      "unguided": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 18,
+        "elapsedMs": 2590,
+        "correct": true
+      },
+      "model": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2211,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: globalThis.price6='70'\nB: globalThis.tax6='70'\nC: globalThis.fee6='70'\nV: assert.equal(globalThis.price6 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "A",
+      "inferenceMs": 893,
+      "unguided": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2006,
+        "correct": true
+      },
+      "model": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 16,
+        "elapsedMs": 2504,
+        "correct": true
+      },
+      "symbol": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2152,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: globalThis.price7='70'\nB: globalThis.tax7='70'\nC: globalThis.fee7='70'\nV: assert.equal(globalThis.fee7 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "C",
+      "inferenceMs": 796,
+      "model": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 20,
+        "elapsedMs": 3612,
+        "correct": true
+      },
+      "symbol": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2195,
+        "correct": true
+      },
+      "unguided": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 20,
+        "elapsedMs": 3203,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: globalThis.price8='70'\nB: globalThis.tax8='70'\nC: globalThis.fee8='70'\nV: assert.equal(globalThis.tax8 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "B",
+      "inferenceMs": 2384,
+      "symbol": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2445,
+        "correct": true
+      },
+      "unguided": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 18,
+        "elapsedMs": 3798,
+        "correct": true
+      },
+      "model": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 3032,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: process.env.price9='70'\nB: process.env.tax9='70'\nC: process.env.fee9='70'\nV: assert.equal(process.env.tax9 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "B",
+      "inferenceMs": 3034,
+      "unguided": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 18,
+        "elapsedMs": 3630,
+        "correct": true
+      },
+      "model": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 3042,
+        "correct": true
+      },
+      "symbol": {
+        "files": [
+          "B.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2940,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: process.env.price10='70'\nB: process.env.tax10='70'\nC: process.env.fee10='70'\nV: assert.equal(process.env.price10 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "A",
+      "inferenceMs": 2068,
+      "model": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 16,
+        "elapsedMs": 3043,
+        "correct": true
+      },
+      "symbol": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2261,
+        "correct": true
+      },
+      "unguided": {
+        "files": [
+          "A.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2569,
+        "correct": true
+      }
+    },
+    {
+      "prompt": "A: process.env.price11='70'\nB: process.env.tax11='70'\nC: process.env.fee11='70'\nV: assert.equal(process.env.fee11 ?? '100','100')\nV got 70, expected 100. Which test writes the value V reads?",
+      "chosen": "B",
+      "expected": "C",
+      "inferenceMs": 1376,
+      "symbol": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 14,
+        "elapsedMs": 2073,
+        "correct": true
+      },
+      "unguided": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 20,
+        "elapsedMs": 3148,
+        "correct": true
+      },
+      "model": {
+        "files": [
+          "C.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "probes": 20,
+        "elapsedMs": 3234,
+        "correct": true
+      }
+    }
+  ]
+}

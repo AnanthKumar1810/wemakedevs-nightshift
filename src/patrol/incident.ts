@@ -141,6 +141,7 @@ export async function investigate(
       trialsPerCondition: Math.min(5, 2 + (job.attempts ?? 0)),
       timeoutMs: target.timeoutMs,
     },
+    allowModelFallback: !job.offline && !services.modelProvider,
     adaptiveTriage: !job.offline && process.env.OMEGA_ADAPTIVE_TRIAGE === '1',
     model: { provider: services.modelProvider },
     sonarClient: services.sonarClient,
@@ -183,10 +184,12 @@ export async function investigate(
     testId: incident.testId,
     probeCounts: job.probeCounts,
     probes: job.evidence ?? [],
-    decisionSource: job.offline
-      ? 'Scripted offline replay'
-      : services.modelProvider
-        ? 'Injected provider'
-        : 'Omega provider',
+    decisionSource: result.fallbackStage
+      ? 'Deterministic fallback at ' + result.fallbackStage
+      : job.offline
+        ? 'Scripted offline replay'
+        : services.modelProvider
+          ? 'Injected provider'
+          : 'Omega provider',
   };
 }

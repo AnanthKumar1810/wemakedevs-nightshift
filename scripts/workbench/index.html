@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FalsifyShift · Investigation workbench</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header><strong>FalsifyShift</strong><span>LOCAL / READ ONLY</span></header>
+    <main>
+      <h1>Which test changed the result?</h1>
+      <p>Compare suggestions against fresh Node processes. Each condition runs twice.</p>
+      <form>
+        <label
+          >Case<select id="case">
+            <option value="0">Checkout</option>
+            <option value="1">Invoice</option>
+            <option value="2">Standalone failure</option>
+          </select></label
+        >
+        <label
+          >Selection<select id="mode">
+            <option value="baseline">Unguided</option>
+            <option value="guided">Scripted fixture hint</option>
+            <option value="wrong">Scripted wrong hint</option>
+            <option value="live">Local Omega model</option>
+            <option value="cached">Replay last model choice</option>
+          </select></label
+        >
+        <label
+          ><input type="checkbox" id="pause" checked /> Interrupt and resume after
+          investigation</label
+        >
+        <button id="run">Run investigation</button>
+      </form>
+      <section>
+        <div>
+          <strong role="status" id="state">Ready</strong
+          ><button id="save" disabled>Export evidence</button>
+        </div>
+        <p id="result">Select a case to begin. Repair is disabled.</p>
+        <p id="stages"></p>
+        <progress max="52" value="0" aria-label="Probe budget used"></progress
+        ><small id="count">0 of 52 probes</small>
+      </section>
+      <h2>Probe history</h2>
+      <p>
+        Expand a probe to inspect its output hash. A failing sequence helps establish the
+        dependency.
+      </p>
+      <article></article>
+    </main>
+  </body>
+</html>

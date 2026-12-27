@@ -52,7 +52,7 @@ npm run --silent benchmark -- omega > "$OUT/omega.json"
 
 [Checkout](../evidence/forgehacks/checkout.json) compares no hint against all three possible single choices. The counters include verification probes. The timer in the larger benchmark includes selection and diagnosis, excluding the two conventional reruns and setup. It reports selector latency separately. Timing varies with CPU load.
 
-[The 32-case comparison](../evidence/forgehacks/position.json) contains eight injected conditions with four placements each. Some negative controls deliberately repeat the same behaviour. These are controlled trials, not independently discovered defects. Conditions cover shared state, a pair of writers, environment leakage, a masking reset, a persistent failure, a clean suite, a skip and alternative causes.
+The earlier [32-case comparison](../evidence/forgehacks/position.json) predates the probe reuse change and contains eight injected conditions with four placements each. Some negative controls deliberately repeat the same behaviour. These are controlled trials, not independently discovered defects. Conditions cover shared state, a pair of writers, environment leakage, a masking reset, a persistent failure, a clean suite, a skip and alternative causes.
 
 | Strategy | Expected outcomes | False accusations | Inconclusive | Diagnosis probes |
 |---|---:|---:|---:|---:|
@@ -62,6 +62,37 @@ npm run --silent benchmark -- omega > "$OUT/omega.json"
 Inconclusive is the expected response to masked, clean or skipped runs. Rerunning a complete suite twice supplies pass/fail observations only. It does not identify predecessors. The fixed heuristic used 14 extra probes. It is a negative control for shortcut quality. The optional Omega arm sees the same filenames without the injected ground truth, so its result measures robustness to weak hints. No claim of general AI acceleration follows from this experiment.
 
 For a separate application example see the [LRU integration test](../tests/kernel/cache-integration.test.ts). Two tenants share a deliberately incorrect cache key. A controlled edit scopes it by tenant. This fixture uses the real lru-cache package and does not allege a defect in that package.
+
+## Investigation workbench
+
+Run `npm run workbench` from a trusted checkout and open http://127.0.0.1:4178/. Choose checkout, invoice or a standalone failure. The default, guided and wrong-hint modes use scripted agents. The browser can select only the bundled cases. The server executes local tests with your permissions and never requests repairs. Each run uses a temporary database. The interruption option throws after the second commit and resumes in the same process. W05 separately tests a process kill. Export JSON to retain the evidence.
+
+The local model option uses the OpenAI-compatible endpoint at 127.0.0.1:8080/v1 with a placeholder key and a 15-second deadline per request. Set `OMEGA_MODEL` before startup. Successful choices can be replayed with scripted agents. Only the initial hint is reused. The in-memory key includes the fixture content digest, candidate order, victim and model name. Restart after changing model weights. Every replay reruns probes.
+
+The standard live patrol allows 60 seconds per model call including queue time. A failed or invalid call switches the incident to deterministic evidence and withholds model approval. Injected providers retain strict failure handling unless explicitly configured. A deadline stops waiting for a provider. Custom providers may continue computing. Optional suggestions are skipped when the conservative reduction budget and three required checks would leave insufficient room. This can disable hints on large suites. Passing elimination trials are reused only inside the current diagnosis.
+
+## Blind selection experiment
+
+[Raw prompts, selections and outcomes](../evidence/forgehacks/blind.json). Twelve synthetic cases rotate three anonymous writers across global and environment variables. A local Qwen2.5 0.5B Instruct Q4_K_M selector receives code and a failure description. Each answer is constrained to A, B or C. The selector chose B every time, matching 4 of 12 writers. The deterministic kernel recovered the right file in every arm.
+
+| Strategy | Correct diagnoses | Probes | Total elapsed |
+|---|---:|---:|---:|
+| Unguided | 12/12 | 208 | 33.28 s |
+| Local model | 12/12 | 200 | 52.79 s |
+| Exact variable match | 12/12 | 168 | 28.24 s |
+
+Timings include inference and exclude model startup and case setup. Host load varies. The variable matcher exploits the simple assignments in this fixture. This experiment evaluates a single selector, separate from the three-role Omega run. It establishes no general speed advantage for AI.
+
+The [external package check](../evidence/forgehacks/upstream.json) runs the four published fast-json-stable-stringify test files (16 passing assertions). A separate fixture deliberately omits country from the application cache key. Two independent writers can change the quote. After adding country, the original sequence passes and the kernel abstains. This is a controlled source edit. No upstream defect or automated production repair is claimed.
+
+To reproduce, set `BLIND_GGUF` to the local 0.5B model file matching the SHA-256 in the raw results.
+
+```bash
+DEPS=$(mktemp -d)
+npm install --prefix "$DEPS" --ignore-scripts fast-json-stable-stringify@2.1.0 tape@5.9.0 node-llama-cpp@3.22.5
+node --import tsx scripts/upstream.mjs "$DEPS"
+node --import tsx scripts/blind.mjs "$DEPS" "$BLIND_GGUF"
+```
 
 ## Submission disclosure and walkthrough
 

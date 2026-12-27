@@ -185,3 +185,30 @@ test('A correct shortcut needs no second opinion', async () => {
     reviseSelection: async () => assert.fail('unnecessary retry'),
   });
 });
+
+test('12 probes suffice despite incorrect advice; reserve mandatory controls', async () => {
+  for (const hint of [[], ['a'], ['b']]) {
+    const { diagnosis, history } = await diagnose({
+      ...base,
+      preferredPredecessors: hint,
+      budget: { maxProbes: 12, trialsPerCondition: 2 },
+      runner: simulate((files) => files.includes('a')),
+    });
+    assert.deepEqual(diagnosis.polluterFiles, ['a']);
+    assert.equal(history.length, 12);
+    assert.deepEqual(
+      history.slice(-6).map((p) => p.probeType),
+      ['ORD', 'ORD', 'REV', 'REV', 'CTRL', 'CTRL'],
+    );
+  }
+});
+test('Passing subsets are reused during reduction, final forward check stays independent', async () => {
+  const { history, diagnosis } = await diagnose({
+    ...base,
+    preferredPredecessors: ['a'],
+    runner: simulate((files) => files.includes('b')),
+  });
+  assert.equal(history.filter((p) => p.probeType === 'DDMIN' && p.sequence[0] === 'a').length, 2);
+  assert.equal(history.filter((p) => p.probeType === 'ORD').length, 4);
+  assert.deepEqual(diagnosis.polluterFiles, ['b']);
+});

@@ -8,7 +8,16 @@ import { tmpdir } from 'node:os';
 import { SqliteWorkflowRunStore } from '@future-agi/omega-core';
 import { runIncidentWorkflow, resumeIncidentWorkflow } from '../../src/omega/workflow.js';
 import { RunLogEntrySchema } from '../../src/types/contracts.js';
-import { git, setup, counters, control, polluter, victim, broken } from './fixtures/support.js';
+import {
+  triage,
+  git,
+  setup,
+  counters,
+  control,
+  polluter,
+  victim,
+  broken,
+} from './fixtures/support.js';
 
 const stages = ['triage', 'investigate', 'repair', 'verify', 'record'];
 function fixture(t: TestContext, cheat = false) {
@@ -89,10 +98,21 @@ test('W03 standalone failure avoids Tirion', async (t) => {
   assert.equal(result.investigator.requestRepair, false);
   assert.ok(!counters(dir).includes('tirion'));
 });
-const recovery = { resumed: true, skippedStages: stages.slice(0, 2), executedStages: stages.slice(2) };
+const recovery = {
+  resumed: true,
+  skippedStages: stages.slice(0, 2),
+  executedStages: stages.slice(2),
+};
 function exactlyOnce(dir: string) {
   const all = counters(dir);
-  for (const name of [...stages, 'model-triage', 'model-investigate', 'model-verify', 'tirion', 'gate'])
+  for (const name of [
+    ...stages,
+    'model-triage',
+    'model-investigate',
+    'model-verify',
+    'tirion',
+    'gate',
+  ])
     assert.equal(all.filter((v) => v === name).length, 1, name);
   assert.equal(all.filter((v) => v === 'probe').length, 10);
 }
@@ -179,7 +199,9 @@ test('W07 invalid triage fails before probes and never records completion', asyn
       },
     },
   };
-  await assert.rejects(runIncidentWorkflow({ ...o, model, runId: undefined, sonarClient: undefined }));
+  await assert.rejects(
+    runIncidentWorkflow({ ...o, model, runId: undefined, sonarClient: undefined }),
+  );
   assert.deepEqual(git(dir, 'status', '--porcelain'), '');
   const db = await SqliteWorkflowRunStore.open(o.storePath);
   try {
@@ -187,4 +209,51 @@ test('W07 invalid triage fails before probes and never records completion', asyn
   } finally {
     db.close();
   }
+});
+
+test('W08 a failed suggestion triggers revision and independent verification', async (t) => {
+  const dir = fixture(t);
+  const neutral = 'z.test.mjs';
+  writeFileSync(join(dir, 'repo', neutral), readFileSync(join(dir, 'repo', control)));
+  git(dir, 'add', '.');
+  git(
+    dir,
+    '-c',
+    'user.name=Fixture',
+    '-c',
+    'user.email=test@example.org',
+    'commit',
+    '-qm',
+    'control',
+  );
+  const o = setup(dir);
+  o.adaptiveTriage = true;
+  o.candidatePredecessors.push(neutral);
+  o.budget.maxProbes = 60;
+  const provider = o.model!.provider!;
+  const original = provider.generate.bind(provider);
+  let first = true;
+  provider.generate = async (req) => {
+    if (first) {
+      first = false;
+      return { content: JSON.stringify({ ...triage, selectedPredecessors: [neutral] }) };
+    }
+    return original(req);
+  };
+  const result = await runIncidentWorkflow(o);
+  assert.deepEqual(result.revisedTriage?.selectedPredecessors, [polluter]);
+  assert.deepEqual(result.diagnosis.polluterFiles, [polluter]);
+  assert.equal(result.verificationVerdict.status, 'APPROVED_FOR_HUMAN_REVIEW');
+});
+test('W09 timed out triage preserves evidence and disables repairs', async (t) => {
+  const o = setup(fixture(t));
+  o.allowModelFallback = true;
+  o.model!.timeoutMs = 20;
+  o.model!.provider!.generate = () => new Promise(() => {});
+  const result = await runIncidentWorkflow(o);
+  assert.equal(result.fallbackStage, 'triage');
+  assert.deepEqual(result.diagnosis.polluterFiles, [polluter]);
+  assert.equal(result.investigator.requestRepair, false);
+  assert.equal(result.verificationVerdict.status, 'ABSTAINED');
+  assert.equal(result.verifierReview.recommendedStatus, 'ABSTAINED');
 });

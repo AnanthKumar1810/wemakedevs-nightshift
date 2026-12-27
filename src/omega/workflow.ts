@@ -36,6 +36,7 @@ export type WorkflowOptions = Parameters<typeof diagnoseOrderDependency>[0] & {
   runId?: string;
   storePath: string;
   model?: ProviderOptions;
+  allowModelFallback?: boolean;
   adaptiveTriage?: boolean;
   sonarClient?: Pick<SonarClient, 'fetchOpenIssues'>;
   repairConfig?: Omit<
@@ -46,6 +47,7 @@ export type WorkflowOptions = Parameters<typeof diagnoseOrderDependency>[0] & {
   onStageCommitted?: (stageName: string) => void | Promise<void>;
 };
 const decisions = z.object({
+  fallbackStage: z.enum(['triage', 'revision', 'investigate', 'verify']).optional(),
   triage: TriageDecisionSchema,
   revisedTriage: TriageDecisionSchema.optional(),
   diagnosis: DiagnosisSchema,
@@ -80,13 +82,41 @@ function operations(
   agents: ReturnType<typeof createAgents>,
 ) {
   const { incident, victimFile, candidatePredecessors, repairConfig } = o;
+  async function consult<T>(
+    stage: NonNullable<Decisions['fallbackStage']>,
+    ask: () => Promise<T>,
+    fallback: T,
+  ): Promise<T> {
+    if (state.fallbackStage) return fallback;
+    try {
+      return await ask();
+    } catch (error) {
+      if (!o.allowModelFallback) throw error;
+      state.fallbackStage = stage;
+      return fallback;
+    }
+  }
   return {
     async triage() {
       o.beforeStage?.();
       const issues = await o.sonarClient
         ?.fetchOpenIssues()
         .catch(() => ({ status: 'SONAR_UNAVAILABLE', issues: [] }));
-      state.triage = await agents.triage(incident, victimFile, candidatePredecessors, issues);
+      state.triage = await consult(
+        'triage',
+        () => agents.triage(incident, victimFile, candidatePredecessors, issues),
+        TriageDecisionSchema.parse({
+          priority: 'MEDIUM',
+          selectedPredecessors: candidatePredecessors,
+          hypotheses: ['REGRESSION', 'ORDER_DEPENDENCY'].map((kind) => ({
+            id: kind,
+            kind,
+            claim: kind,
+            status: 'PROPOSED',
+          })),
+          rationale: 'Provider unavailable or invalid. Evaluate the complete sequence.',
+        }),
+      );
       return state.triage.priority;
     },
     async investigate() {
@@ -110,6 +140,7 @@ function operations(
                 );
                 return state.revisedTriage.selectedPredecessors;
               } catch {
+                if (o.allowModelFallback) state.fallbackStage = 'revision';
                 // A second model call is optional. Continue with the complete candidate set.
                 return [];
               }
@@ -117,7 +148,15 @@ function operations(
           : o.reviseSelection,
       });
       state.diagnosis = diagnosis;
-      state.investigator = await agents.investigate(diagnosis, history.length);
+      state.investigator = await consult(
+        'investigate',
+        () => agents.investigate(diagnosis, history.length),
+        {
+          requestRepair: false,
+          repairGuidance: 'Manual review required',
+          rootCauseExplanation: 'Probe result: ' + diagnosis.verdict,
+        },
+      );
       return diagnosis.verdict;
     },
     async repair() {
@@ -153,11 +192,28 @@ function operations(
     },
     async verify() {
       o.beforeStage?.();
-      state.verifierReview = await agents.verify(
-        DiagnosisSchema.parse(state.diagnosis),
-        RepairResultSchema.parse(state.repairResult),
-        VerificationVerdictSchema.parse(state.verificationVerdict),
+      state.verifierReview = await consult(
+        'verify',
+        () =>
+          agents.verify(
+            DiagnosisSchema.parse(state.diagnosis),
+            RepairResultSchema.parse(state.repairResult),
+            VerificationVerdictSchema.parse(state.verificationVerdict),
+          ),
+        VerifierReviewSchema.parse({
+          recommendedStatus: 'ABSTAINED',
+          additionalConcerns: ['Model review unavailable'],
+          morningHeadline: 'Inspect deterministic evidence',
+          nextHumanAction: 'Review the diagnosis manually',
+        }),
       );
+      if (
+        state.fallbackStage === 'verify' &&
+        state.verificationVerdict?.status === 'APPROVED_FOR_HUMAN_REVIEW'
+      ) {
+        state.verificationVerdict.status = 'ABSTAINED';
+        state.verificationVerdict.reasons.push('Model review unavailable');
+      }
       return state.verifierReview.recommendedStatus;
     },
     async record() {
@@ -177,6 +233,9 @@ function bindInput(o: WorkflowOptions) {
         controlFile,
         candidatePredecessors,
         budget,
+        fallback: o.allowModelFallback
+          ? { timeout: o.model?.timeoutMs, model: o.model?.model ?? process.env.OMEGA_MODEL }
+          : undefined,
         adaptiveTriage: o.adaptiveTriage || undefined,
         allowed: repairConfig?.allowedWritePrefixes,
         protected: repairConfig?.protectedTestFiles,

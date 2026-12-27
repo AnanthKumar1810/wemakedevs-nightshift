@@ -1,0 +1,265 @@
+{
+  "package": "fast-json-stable-stringify",
+  "version": "2.1.0",
+  "upstream": [
+    {
+      "name": "cmp.js",
+      "passes": 1
+    },
+    {
+      "name": "nested.js",
+      "passes": 5
+    },
+    {
+      "name": "str.js",
+      "passes": 7
+    },
+    {
+      "name": "to-json.js",
+      "passes": 3
+    }
+  ],
+  "before": {
+    "diagnosis": {
+      "incidentId": "prices",
+      "verdict": "CONFIRMED_POLLUTER",
+      "polluterFiles": [
+        "a.test.mjs"
+      ],
+      "falsifiedHypotheses": [
+        {
+          "id": "H1",
+          "kind": "REGRESSION",
+          "claim": "Fails consistently alone",
+          "status": "FALSIFIED"
+        },
+        {
+          "id": "H3",
+          "kind": "INTRINSIC_FLAKE",
+          "claim": "Mixed results in isolation",
+          "status": "FALSIFIED"
+        }
+      ],
+      "evidenceSummary": "ISO, REV and CTRL passed and minimal ORD failed in all 2 trials each; disjoint failing sequence: [\"b.test.mjs\",\"c.test.mjs\"]",
+      "repairEligible": true
+    },
+    "probes": [
+      {
+        "probeType": "ISO",
+        "sequence": [
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "ISO",
+        "sequence": [
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "ORD",
+        "sequence": [
+          "a.test.mjs",
+          "b.test.mjs",
+          "c.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": false
+      },
+      {
+        "probeType": "ORD",
+        "sequence": [
+          "a.test.mjs",
+          "b.test.mjs",
+          "c.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": false
+      },
+      {
+        "probeType": "DDMIN",
+        "sequence": [
+          "a.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": false
+      },
+      {
+        "probeType": "DDMIN",
+        "sequence": [
+          "a.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": false
+      },
+      {
+        "probeType": "ORD",
+        "sequence": [
+          "a.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": false
+      },
+      {
+        "probeType": "ORD",
+        "sequence": [
+          "a.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": false
+      },
+      {
+        "probeType": "REV",
+        "sequence": [
+          "quote.test.mjs",
+          "a.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "REV",
+        "sequence": [
+          "quote.test.mjs",
+          "a.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "CTRL",
+        "sequence": [
+          "health.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "CTRL",
+        "sequence": [
+          "health.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "DDMIN",
+        "sequence": [
+          "b.test.mjs",
+          "c.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": false
+      },
+      {
+        "probeType": "DDMIN",
+        "sequence": [
+          "b.test.mjs",
+          "c.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": false
+      }
+    ]
+  },
+  "after": {
+    "diagnosis": {
+      "incidentId": "prices",
+      "verdict": "INCONCLUSIVE",
+      "polluterFiles": [],
+      "falsifiedHypotheses": [],
+      "evidenceSummary": "Full prefix did not reproduce failure",
+      "repairEligible": false
+    },
+    "probes": [
+      {
+        "probeType": "ISO",
+        "sequence": [
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "ISO",
+        "sequence": [
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "ORD",
+        "sequence": [
+          "a.test.mjs",
+          "b.test.mjs",
+          "c.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "ORD",
+        "sequence": [
+          "a.test.mjs",
+          "b.test.mjs",
+          "c.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "DDMIN",
+        "sequence": [
+          "b.test.mjs",
+          "c.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "DDMIN",
+        "sequence": [
+          "b.test.mjs",
+          "c.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "DDMIN",
+        "sequence": [
+          "a.test.mjs",
+          "c.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "DDMIN",
+        "sequence": [
+          "a.test.mjs",
+          "c.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "DDMIN",
+        "sequence": [
+          "a.test.mjs",
+          "b.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": true
+      },
+      {
+        "probeType": "DDMIN",
+        "sequence": [
+          "a.test.mjs",
+          "b.test.mjs",
+          "quote.test.mjs"
+        ],
+        "passed": true
+      }
+    ]
+  }
+}

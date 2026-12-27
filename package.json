@@ -12,7 +12,8 @@
     "demo:pull-the-plug": "node --import tsx src/cli/main.ts demo:pull-the-plug",
     "verify-run": "node --import tsx src/cli/main.ts verify-run",
     "benchmark": "node --import tsx scripts/paired.mjs",
-    "judge": "node --import tsx --test --test-name-pattern=\"^W0[1235] \" tests/omega/workflow.test.ts"
+    "judge": "node --import tsx --test --test-name-pattern=\"^W0[1235] \" tests/omega/workflow.test.ts",
+    "workbench": "node --import tsx scripts/workbench/server.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.9.0",

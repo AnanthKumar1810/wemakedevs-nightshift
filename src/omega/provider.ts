@@ -67,16 +67,35 @@ export function createOmegaProvider(options: ProviderOptions = {}) {
   const provider: ModelProvider = {
     id,
     supports: ['text'],
-    generate: (request) =>
-      gpu.run(async () => {
-        try {
-          const { content, decline, truncation } = await inner.generate(request);
-          if (typeof content !== 'string' || decline || truncation) throw Error();
-          return { content: clean(content) };
-        } catch {
-          throw Error('Omega provider failed or returned incomplete text');
-        }
-      }),
+    generate: async (request) => {
+      let expired = false;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const deadline = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          expired = true;
+          reject(Error('Omega provider deadline exceeded'));
+        }, timeoutMs);
+      });
+      // Queue time counts. A stalled injected provider cannot block later incidents.
+      try {
+        const task = gpu.run(async () => {
+          if (expired) throw Error('Expired request');
+          try {
+            const { content, decline, truncation } = await Promise.race([
+              inner.generate(request),
+              deadline,
+            ]);
+            if (typeof content !== 'string' || decline || truncation) throw Error();
+            return { content: clean(content) };
+          } catch {
+            throw Error('Omega provider failed or returned incomplete text');
+          }
+        });
+        return await Promise.race([task, deadline]);
+      } finally {
+        clearTimeout(timer);
+      }
+    },
   };
   return {
     provider,

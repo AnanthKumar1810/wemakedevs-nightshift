@@ -9,7 +9,7 @@
   },
   {
     "choice": "fixtures/order-bug-demo/03-flag-enable.test.mjs",
-    "probes": 20,
+    "probes": 18,
     "outcome": "CONFIRMED_POLLUTER",
     "files": [
       "fixtures/order-bug-demo/02-cache-polluter.test.mjs"

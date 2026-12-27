@@ -104,3 +104,82 @@ input {
 #result {
   white-space: pre-line;
 }
+h2 {
+  font-size: 19px;
+  margin: 18px 0 6px;
+}
+#cards,
+#links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  align-items: stretch;
+}
+#cards .card {
+  display: block;
+  border: 1px solid #b2cfcb;
+  border-radius: 10px;
+  padding: 14px;
+  background: #f2faf8;
+}
+.card p {
+  margin: 2px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.card p:first-child {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #006859;
+}
+.card p:nth-child(2) {
+  font-size: 24px;
+  font-weight: 700;
+  color: #142d35;
+}
+#links button,
+#compare {
+  background: #e5f3f0;
+  color: #164740;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+#links button:focus-visible {
+  outline: 3px solid #d17521;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #122f36;
+  color: #d1f4ed;
+  border-radius: 8px;
+  padding: 14px;
+}
+#result {
+  overflow-wrap: anywhere;
+}
+.dependency small,
+.dependency strong {
+  display: block;
+}
+.dependency small {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #386961;
+  margin: 6px 0 1px;
+}
+#links button[aria-pressed='true'] {
+  border: 2px solid #007561;
+  background: #c7f1e2;
+}
+#links button:not(.dependency) {
+  align-self: start;
+  text-align: center;
+}
+.plus {
+  color: #8af0be;
+}
+.minus {
+  color: #ffb6a4;
+}

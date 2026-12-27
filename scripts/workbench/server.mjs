@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { runIncidentWorkflow, resumeIncidentWorkflow } from '../../src/omega/workflow.ts';
 import { runProbe } from '../../src/kernel/test-runner.ts';
 
+import { inspectSources } from '../../src/analysis/static-context.ts';
 const host = '127.0.0.1:4178';
 const files = [
   '01-health',
@@ -69,6 +70,10 @@ async function investigate(index, mode, pause, send) {
   try {
     const victimFile = victims[index],
       sha = revision();
+    const started = performance.now();
+    const context = inspectSources('.', victimFile, candidates, [
+      'fixtures/order-bug-demo/shared-state.mjs',
+    ]);
     const key = JSON.stringify([
       sha,
       victimFile,
@@ -86,7 +91,7 @@ async function investigate(index, mode, pause, send) {
             ? [neutral, rate]
             : [cache]
           : candidates);
-    const live = mode === 'live';
+    const live = mode === 'live' || mode === 'hybrid';
     const stable = () => {
       if (sha !== revision()) throw Error('fixture changed');
     };
@@ -113,6 +118,7 @@ async function investigate(index, mode, pause, send) {
         apiKey: 'local-placeholder',
         timeoutMs: 15000,
       },
+      sourceContext: ['static', 'hybrid'].includes(mode) ? context : undefined,
       adaptiveTriage: live,
       allowModelFallback: live,
       beforeStage: stable,
@@ -156,7 +162,8 @@ async function investigate(index, mode, pause, send) {
       });
     }
     stable();
-    if (live && !result.fallbackStage) choices.set(key, result.triage.selectedPredecessors);
+    if (mode === 'live' && !result.fallbackStage)
+      choices.set(key, result.triage.selectedPredecessors);
     if (choices.size > 12) choices.delete(choices.keys().next().value);
     const {
       triage,
@@ -172,6 +179,9 @@ async function investigate(index, mode, pause, send) {
         mode,
         victimFile,
         fixtureDigest: sha,
+        elapsedMs: Math.round(performance.now() - started),
+        staticMatches: context.matches,
+        sourceMode: live ? 'local provider with fallback' : 'scripted roles',
         candidates,
         triage,
         revisedTriage,
@@ -201,6 +211,7 @@ createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const assets = new Map([
     ['/', ['index.html', 'text/html']],
+    ['/repair.json', ['../../evidence/forgehacks/current/repair.json', 'application/json']],
     ['/app.js', ['app.js', 'text/javascript']],
     ['/style.css', ['style.css', 'text/css']],
   ]);
@@ -209,7 +220,8 @@ createServer(async (req, res) => {
     res.setHeader('Content-Type', mime + '; charset=utf-8');
     return res.end(readFileSync(new URL(file, import.meta.url)));
   }
-  const match = /^\/run\/([012])\/(baseline|guided|wrong|live|cached)\/(yes|no)$/.exec(req.url);
+  const match =
+    /^\/run\/([012])\/(baseline|guided|wrong|live|cached|static|hybrid)\/(yes|no)$/.exec(req.url);
   if (
     !match ||
     req.method !== 'POST' ||

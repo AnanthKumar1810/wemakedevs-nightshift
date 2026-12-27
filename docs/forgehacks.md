@@ -52,34 +52,34 @@ npm run --silent benchmark -- omega > "$OUT/omega.json"
 
 [Checkout](../evidence/forgehacks/checkout.json) compares no hint against all three possible single choices. The counters include verification probes. The timer in the larger benchmark includes selection and diagnosis, excluding the two conventional reruns and setup. It reports selector latency separately. Timing varies with CPU load.
 
-The earlier [32-case comparison](../evidence/forgehacks/position.json) predates the probe reuse change and contains eight injected conditions with four placements each. Some negative controls deliberately repeat the same behaviour. These are controlled trials, not independently discovered defects. Conditions cover shared state, a pair of writers, environment leakage, a masking reset, a persistent failure, a clean suite, a skip and alternative causes.
+The [current 32-case comparison](../evidence/forgehacks/current/position.json) contains eight injected conditions with four placements each. Some negative controls deliberately repeat the same behaviour. These are controlled trials, not independently discovered defects. Conditions cover shared state, a pair of writers, environment leakage, a masking reset, a persistent failure, a clean suite, a skip and alternative causes.
 
 | Strategy | Expected outcomes | False accusations | Inconclusive | Diagnosis probes |
 |---|---:|---:|---:|---:|
 | No hint | 32/32 | 0 | 12 | 516 |
-| First two candidates, fixed heuristic | 32/32 | 0 | 12 | 530 |
+| First two candidates, fixed heuristic | 32/32 | 0 | 12 | 512 |
 
-Inconclusive is the expected response to masked, clean or skipped runs. Rerunning a complete suite twice supplies pass/fail observations only. It does not identify predecessors. The fixed heuristic used 14 extra probes. It is a negative control for shortcut quality. The optional Omega arm sees the same filenames without the injected ground truth, so its result measures robustness to weak hints. No claim of general AI acceleration follows from this experiment.
+Inconclusive is the expected response to masked, clean or skipped runs. Rerunning a complete suite twice supplies pass/fail observations only. It does not identify predecessors. The fixed heuristic saved four probes in this run. It is a negative control for shortcut quality. The optional Omega arm sees the same filenames without the injected ground truth, so its result measures robustness to weak hints. No claim of general AI acceleration follows from this experiment.
 
 For a separate application example see the [LRU integration test](../tests/kernel/cache-integration.test.ts). Two tenants share a deliberately incorrect cache key. A controlled edit scopes it by tenant. This fixture uses the real lru-cache package and does not allege a defect in that package.
 
 ## Investigation workbench
 
-Run `npm run workbench` from a trusted checkout and open http://127.0.0.1:4178/. Choose checkout, invoice or a standalone failure. The default, guided and wrong-hint modes use scripted agents. The browser can select only the bundled cases. The server executes local tests with your permissions and never requests repairs. Each run uses a temporary database. The interruption option throws after the second commit and resumes in the same process. W05 separately tests a process kill. Export JSON to retain the evidence.
+Run `npm run workbench` from a trusted checkout and open http://127.0.0.1:4178/. Choose checkout, invoice or a standalone failure. The default, static, guided and wrong-hint modes use scripted agents. The browser can select only the bundled cases. The server executes local tests with your permissions and never requests repairs. Each run uses a temporary database. The interruption option throws after the second commit and resumes in the same process. W05 separately tests a process kill. Export JSON to retain the evidence.
 
 The local model option uses the OpenAI-compatible endpoint at 127.0.0.1:8080/v1 with a placeholder key and a 15-second deadline per request. Set `OMEGA_MODEL` before startup. Successful choices can be replayed with scripted agents. Only the initial hint is reused. The in-memory key includes the fixture content digest, candidate order, victim and model name. Restart after changing model weights. Every replay reruns probes.
 
-The standard live patrol allows 60 seconds per model call including queue time. A failed or invalid call switches the incident to deterministic evidence and withholds model approval. Injected providers retain strict failure handling unless explicitly configured. A deadline stops waiting for a provider. Custom providers may continue computing. Optional suggestions are skipped when the conservative reduction budget and three required checks would leave insufficient room. This can disable hints on large suites. Passing elimination trials are reused only inside the current diagnosis.
+The standard live patrol allows 60 seconds per model call including queue time. A failed or invalid call switches the incident to deterministic evidence and withholds model approval. Injected providers retain strict failure handling unless explicitly configured. A deadline stops waiting for a provider. Custom providers may continue computing. Before trying a shortcut the planner budgets three fresh control groups plus two groups per binary split for a single writer. Failed combinations can still exhaust the budget. The reducer gives whole subsets priority while keeping test order within each one. Tight budgets retain the original partition order. In last-writer simulations, six candidates took 24 probes unguided and 14 guided. Ten took 28 and 14. These examples are sensitive to placement. Passing elimination trials are reused only inside the current diagnosis.
 
 ## Blind selection experiment
 
-[Raw prompts, selections and outcomes](../evidence/forgehacks/blind.json). Twelve synthetic cases rotate three anonymous writers across global and environment variables. A local Qwen2.5 0.5B Instruct Q4_K_M selector receives code and a failure description. Each answer is constrained to A, B or C. The selector chose B every time, matching 4 of 12 writers. The deterministic kernel recovered the right file in every arm.
+[Raw prompts, selections and outcomes](../evidence/forgehacks/current/blind.json). Twelve synthetic cases rotate three anonymous writers across global and environment variables. A local Qwen2.5 0.5B Instruct Q4_K_M selector receives code and a failure description. Each answer is constrained to A, B or C. The selector chose B every time, matching 4 of 12 writers. The deterministic kernel recovered the right file in every arm.
 
 | Strategy | Correct diagnoses | Probes | Total elapsed |
 |---|---:|---:|---:|
-| Unguided | 12/12 | 208 | 33.28 s |
-| Local model | 12/12 | 200 | 52.79 s |
-| Exact variable match | 12/12 | 168 | 28.24 s |
+| Unguided | 12/12 | 208 | 31.11 s |
+| Local model | 12/12 | 192 | 43.13 s |
+| Exact variable match | 12/12 | 168 | 27.06 s |
 
 Timings include inference and exclude model startup and case setup. Host load varies. The variable matcher exploits the simple assignments in this fixture. This experiment evaluates a single selector, separate from the three-role Omega run. It establishes no general speed advantage for AI.
 
@@ -94,9 +94,53 @@ node --import tsx scripts/upstream.mjs "$DEPS"
 node --import tsx scripts/blind.mjs "$DEPS" "$BLIND_GGUF"
 ```
 
+## Source-aware investigation
+
+Choose **Compare unguided & static** for two fresh runs. Select a writer to filter observations. A resource link is a lexical suggestion. The standalone case reads the same billing state as invoice but fails alone, so it must never implicate those writers. The comparison is scoped to the current fixture digest. The repair pane reads a separate archived result.
+
+The patrol defaults to metadata-only triage. Set `OMEGA_SOURCE_CONTEXT=1` only for trusted repositories and providers. Candidate tests, the victim and explicitly configured JS or TS `stateFiles` become context, with a combined 32 KiB limit. Content can reach the configured model endpoint. Secret filtering is best effort. Exclude sensitive files. Invalid or oversized inputs stop context construction. Keep these settings stable across resume.
+
+Static analysis recognizes simple assignments, collection operations and named helper bodies one hop deep. It cannot resolve arbitrary aliases, comments, dynamic keys or module identity. Matching writers form an ordered hint. When the hint is empty or includes every candidate, the model sees source context. The investigator and verifier can still use the model after static triage. `OMEGA_ADAPTIVE_TRIAGE=1` permits a second choice after a passing hint. The kernel alone determines whether the dependency exists.
+
+## Reproduce the CPU experiments
+
+Use the dependency directory, 0.5B file and 1.5B file above. The JSON files include model hashes. Commands run locally after installation.
+
+```bash
+npm run --silent benchmark -- omega "$DEPS" "$MODEL_PATH"
+npm run --silent benchmark:semantic -- "$DEPS" "$MODEL_PATH"
+npm run --silent benchmark:repair -- "$DEPS" "$MODEL_PATH"
+```
+
+The [32-case Omega selector](../evidence/forgehacks/current/omega.json) uses local inference to choose one filename. Its priority and hypothesis fields are fixed. The [five-strategy comparison](../evidence/forgehacks/current/semantic.json) rotates arm order and balances writer positions within each group. Two conventional full-sequence reruns establish the symptom. They are excluded from probe totals. Clean cases skip inference. A model choice is shared between the two arms that need it and its cost is charged to each using it. Exact hints require the whole expected set on nine positive cases. A single-choice model cannot name a two-writer pair. The random baseline uses one fixed seed. Timings include variable host contention. Read probe counts before drawing latency conclusions.
+
+| Strategy | Correct outcomes | Exact hints / 9 | Probes | Elapsed |
+|---|---:|---:|---:|---:|
+| Unguided | 12/12 | — | 194 | 50.27 s |
+| Seeded random | 12/12 | 4 | 180 | 40.14 s |
+| Static | 12/12 | 6 | 178 | 45.35 s |
+| Semantic | 12/12 | 2 | 186 | 76.33 s |
+| Hybrid | 12/12 | 7 | 174 | 53.77 s |
+
+The hybrid reduced probe count by 20/194 (10.3%) versus unguided and 4/178 (2.2%) versus static. Its elapsed time exceeded both. On the three indirect cases the model chose C every time. One correct hint saved six probes, one wrong hint cost two and the other broke even. This small result does not demonstrate reliable semantic reasoning.
+
+In the separate 32-case filename experiment, the model used 504 probes versus 516 unguided. Both arms matched all expected outcomes, including 12 abstentions. Total time was 211.28 s guided and 116.25 s unguided. Model selection consumed 96.37 s. Run times vary with CPU contention.
+
+An [initial run](../evidence/forgehacks/current/semantic-before.json) exposed a false link between a namespace method named clear and an unrelated read method. Collection hints now require evidence of a collection read. Both experiments use synthetic data and the same model. The classifier has seen these patterns during development.
+
+## Guarded cache repair
+
+[Recorded proposals, vetoes and patch](../evidence/forgehacks/current/repair.json). The trial creates a fresh temporary repository and reproduces cross-tenant contamination. The model selects among seven key expressions generated from subsets of the three function parameters. Each rejected expression is excluded on retry. The adapter accepts one existing source site and a narrow expression grammar. Tests run in separate Git worktrees, which provide change isolation but do not sandbox untrusted code. The experiment checks the original order, standalone, reverse, control and cache-reuse regression. The final status permits human review only. No external quality gate, merge or general repair capability is implied.
+
+Earlier trials are preserved. [Free text](../evidence/forgehacks/current/repair-first.json) returned the original identifier. [Parameter selection](../evidence/forgehacks/current/repair-second.json) failed replay. [Unrestricted repeats](../evidence/forgehacks/current/repair-history.json) repeated a failed key. The final bounded search can succeed by enumeration. A successful patch alone does not establish model superiority.
+
+## Continuous integration
+
+The branch workflow uses read-only repository permissions, a reviewed incident manifest and no model credentials. It publishes JSON in the job summary. Use only trusted test code, including when substituting another manifest. The current workflow replays a supplied order and does not automatically parse arbitrary upstream CI failures.
+
 ## Submission disclosure and walkthrough
 
-FalsifyShift originated in WeMakeDevs Night Shift. The existing Omega workflow, SQLite recovery, deterministic reduction and original patrol predate this branch. This branch adds the three-candidate demonstration, conditional re-triage, probe evidence, more precise abstention reporting, telemetry checks, local CPU inference and paired evaluation. Preserve the original build history and list any earlier contributions explicitly.
+FalsifyShift originated in WeMakeDevs Night Shift. The existing Omega workflow, SQLite recovery, deterministic reduction and original patrol predate this branch. This branch adds the three-candidate demonstration, conditional re-triage, probe evidence, more precise abstention reporting, telemetry checks, local CPU inference, priority reduction, hybrid selection, verified cache-key trials, the comparison workbench, CI replay and paired evaluation. Preserve the original build history and list any earlier contributions explicitly.
 
 | Video time | Show |
 |---|---|

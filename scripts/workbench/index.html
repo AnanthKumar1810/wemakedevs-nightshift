@@ -23,6 +23,8 @@
         <label
           >Selection<select id="mode">
             <option value="baseline">Unguided</option>
+            <option value="static">Static shared-state hints</option>
+            <option value="hybrid">Hybrid · static + local model</option>
             <option value="guided">Scripted fixture hint</option>
             <option value="wrong">Scripted wrong hint</option>
             <option value="live">Local Omega model</option>
@@ -34,6 +36,7 @@
           investigation</label
         >
         <button id="run">Run investigation</button>
+        <button id="compare" type="submit">Compare unguided &amp; static</button>
       </form>
       <section>
         <div>
@@ -45,6 +48,26 @@
         <progress max="52" value="0" aria-label="Probe budget used"></progress
         ><small id="count">0 of 52 probes</small>
       </section>
+      <section>
+        <h2>Run comparison</h2>
+        <p>
+          Latest run per strategy for this case and fixture revision. Times include selection and
+          recovery.
+        </p>
+        <div id="cards"></div>
+        <h2>Shared resources</h2>
+        <p>These links are lexical hints. Select a writer to inspect the matching probes.</p>
+        <div id="links"></div>
+      </section>
+      <details id="repair">
+        <summary>Recorded repair · tenant price isolation</summary>
+        <p>
+          A separate local model experiment. Each attempt ran in a fresh Git worktree. No patch was
+          applied here.
+        </p>
+        <pre id="attempts"></pre>
+        <pre id="diff"></pre>
+      </details>
       <h2>Probe history</h2>
       <p>
         Expand a probe to inspect its output hash. A failing sequence helps establish the

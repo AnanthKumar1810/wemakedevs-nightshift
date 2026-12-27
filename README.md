@@ -19,21 +19,24 @@ Replay a failing Node.js suite, isolate the tests that changed the outcome and r
 
 ## ForgeHacks review
 
-[Local Qwen run](evidence/forgehacks/local-model.json) · [Reproduce the evidence](docs/forgehacks.md) · [32-case results](evidence/forgehacks/position.json) · [Checkout comparison](evidence/forgehacks/checkout.json)
+A checkout test expects **100** and gets **70** after a promotion test. Rerunning checkout alone hides the bug. FalsifyShift isolates the earlier writer, reverses the order, runs a negative control and records the result.
 
-A checkout test passes on its own. Three earlier tests could have changed the result.
-The triage agent suggests a suspect. The runner measures what actually happened.
-Expand **Agent suggestions** and **Inspect recorded probes** in the generated HTML to compare
-the suggestion with the observations. The offline walkthrough uses scripted suggestions.
-For a real CPU model or an Omega-compatible server, follow the [review guide](docs/forgehacks.md).
+**Try it with Node 24 and Git** on a trusted checkout of `forgehacks/evidence-review`.
 
-On the checkout fixture a correct single-file hint took **14 probes**, incorrect hints took **18 or 20**,
-and unguided reduction took **18**. All four paths isolated the same file. These are controlled
-comparisons of possible choices. They do not establish a general speedup.
+```bash
+npm ci --ignore-scripts
+npm run workbench
+```
 
-**Try it locally** with Node 24. Run `npm ci --ignore-scripts` and `npm run workbench`, then open [the investigation workbench](http://127.0.0.1:4178/). Compare checkout with a wrong hint, inspect the probe order, and export the evidence. The default run reopens a SQLite checkpoint. Repairs are disabled.
+Open [the local workbench](http://127.0.0.1:4178/) and choose **Compare unguided & static**. Inspect the writer and resource, filter probes, then export both runs. Checkout took [18 probes without a hint and 14 with the right hint](evidence/forgehacks/checkout.json). Both wrong hints took 18. The invoice needs two writers. A standalone failure provides a negative control.
 
-In [12 anonymous cases](evidence/forgehacks/blind.json), the small model selected the writer 4 times. All three strategies reached 12 correct diagnoses. Exact variable matching used the fewest probes. [Methods, timings and limitations](docs/forgehacks.md#blind-selection-experiment).
+**What the model did.** In a [separate cache experiment](evidence/forgehacks/current/repair.json), Qwen2.5 1.5B ranked restricted source edits. An independent test rejected its first choice because the cache stopped reusing earlier prices. Its second choice, a key combining tenant and product, passed in a temporary worktree. A test edit was blocked. The workbench shows the saved diff and never applies it.
+
+**Where AI struggled.** A [blind 0.5B run](evidence/forgehacks/current/blind.json) picked the writer 4/12 times. A direct variable matcher used fewer probes. The [five-strategy experiment](evidence/forgehacks/current/semantic.json) separates direct assignments, helper calls, interacting writes and clean cases. Treat these as controlled experiments. They establish neither general AI acceleration nor a production repair rate.
+
+[Methods and limitations](docs/forgehacks.md) · [32 cases](evidence/forgehacks/current/position.json) · [Local model ranking](evidence/forgehacks/current/omega.json) · [Recovery evidence](evidence/forgehacks/local-model.json) · [Validation](evidence/forgehacks/current/validation.json)
+
+**Project history.** The Night Shift entry supplied the original experiment kernel, Omega workflow, persistent recovery and patrol. The ForgeHacks branch adds source-aware prioritization, adaptive triage, timeout handling, controlled model repair, comparative benchmarks, an interactive workbench and a CI investigation job. [Inspect the branch changes](https://github.com/AnanthKumar1810/wemakedevs-nightshift/compare/main...forgehacks/evidence-review).
 
 ## The problem
 
@@ -69,6 +72,10 @@ The last command prints JSON for four bundled cases. Look for three `CONFIRMED_P
 | Run the full GPU demonstration | [Overnight patrol](#overnight-patrol) | Ubuntu, GPU, Docker and configured services |
 
 ## Validation results
+
+**ForgeHacks branch.** All 184 tests passed, with 98.67% line coverage and 94.14% branch coverage. The hybrid used 174 probes versus 194 unguided across 12 synthetic cases. Total time was 53.77 s hybrid versus 50.27 s unguided. See [the current test and benchmark record](evidence/forgehacks/current/validation.json). The read-only [GitHub workflow](.github/workflows/falsifyshift-ci.yml) runs type checking, the test suite and a controlled checkout investigation. Run `npm run --silent investigate` to print the same incident evidence locally. For another trusted target, pass a reviewed manifest with `npm run --silent investigate -- path/to/incident.json`. The [example](fixtures/ci-incident.json) uses an optional expected set to check the result after diagnosis.
+
+### Historical Night Shift validation
 
 [Source revision e6fb194](https://github.com/AnanthKumar1810/wemakedevs-nightshift/commit/e6fb194f23899bf9cec6b1f29b75264ad242ed7d) · [GitHub Actions](https://github.com/AnanthKumar1810/wemakedevs-nightshift/actions/runs/51286726959) · [SonarQube analysis](evidence/validation-e6fb194/sonar.json)
 

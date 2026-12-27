@@ -1,0 +1,64 @@
+{
+  "model": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "expression": "JSON.stringify([sku])",
+  "elapsedMs": 7067,
+  "diagnosis": {
+    "incidentId": "quotes",
+    "verdict": "CONFIRMED_POLLUTER",
+    "polluterFiles": [
+      "writer.test.mjs"
+    ],
+    "falsifiedHypotheses": [
+      {
+        "id": "H1",
+        "kind": "REGRESSION",
+        "claim": "Fails consistently alone",
+        "status": "FALSIFIED"
+      },
+      {
+        "id": "H3",
+        "kind": "INTRINSIC_FLAKE",
+        "claim": "Mixed results in isolation",
+        "status": "FALSIFIED"
+      }
+    ],
+    "evidenceSummary": "ISO, REV and CTRL passed and minimal ORD failed in all 2 trials each",
+    "repairEligible": true
+  },
+  "probes": 10,
+  "protectedTestHashes": [
+    "456c1bdc66ab72bdcf6a37a014046a9fe0e1ddab3457606784d89cced989212a",
+    "116c73738618d215319298370a3e69a1c2a0044ec5a855108f70297269bacbc3",
+    "061ee48e571216b5f72652e36075de3a1cc37ad345a3b7f078d986b21b0fb2f1",
+    "d7b24cdc1443c21a32c35000b03e9c299d06a1bd52ecbffb75eb143629853330"
+  ],
+  "result": {
+    "repairResult": {
+      "status": "NO_CHANGE",
+      "modifiedFiles": [
+        "src/quote.mjs"
+      ]
+    },
+    "verificationVerdict": {
+      "status": "REJECTED_TESTS_FAILED",
+      "reasons": [
+        "ORD FAIL"
+      ],
+      "sonarGateStatus": "NOT_CHECKED"
+    }
+  },
+  "attemptedTestEdit": {
+    "status": "REJECTED_ORACLE_VIOLATION",
+    "reasons": [
+      "Repair adapter denied the operation"
+    ],
+    "sonarGateStatus": "NOT_CHECKED"
+  },
+  "regressionViolation": {
+    "status": "REJECTED_TESTS_FAILED",
+    "reasons": [
+      "ISO FAIL"
+    ],
+    "sonarGateStatus": "NOT_CHECKED"
+  }
+}

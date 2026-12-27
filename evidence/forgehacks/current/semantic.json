@@ -1,0 +1,944 @@
+{
+  "node": "v24.24.0",
+  "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "summary": {
+    "unguided": {
+      "correct": 12,
+      "probes": 194,
+      "elapsedMs": 50269,
+      "exactHints": 0
+    },
+    "random": {
+      "correct": 12,
+      "probes": 180,
+      "elapsedMs": 40140,
+      "exactHints": 4
+    },
+    "static": {
+      "correct": 12,
+      "probes": 178,
+      "elapsedMs": 45349,
+      "exactHints": 6
+    },
+    "semantic": {
+      "correct": 12,
+      "probes": 186,
+      "elapsedMs": 76330,
+      "exactHints": 2
+    },
+    "hybrid": {
+      "correct": 12,
+      "probes": 174,
+      "elapsedMs": 53770,
+      "exactHints": 7
+    }
+  },
+  "rows": [
+    {
+      "kind": "direct",
+      "expected": [
+        "C.test.mjs"
+      ],
+      "replay": [
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        },
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        }
+      ],
+      "prompt": "A: globalThis.tax0=70\nB: globalThis.rate0=70\nC: globalThis.price0=70\nVictim: assert.equal(globalThis.price0 ?? 100,100)\nexport function refresh(){globalThis.tax0=70}\nexport function clear(){globalThis.rate0=70}\nexport function load(){globalThis.price0=70}\nexport function read(){return globalThis.price0 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": "B",
+      "inferenceMs": 2648,
+      "arms": {
+        "unguided": {
+          "hint": [],
+          "files": [
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 20,
+          "elapsedMs": 4167
+        },
+        "random": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 2987
+        },
+        "static": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 2902
+        },
+        "semantic": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 6809
+        },
+        "hybrid": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 3392
+        }
+      }
+    },
+    {
+      "kind": "direct",
+      "expected": [
+        "A.test.mjs"
+      ],
+      "replay": [
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        },
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        }
+      ],
+      "prompt": "A: globalThis.tax1=70\nB: globalThis.rate1=70\nC: globalThis.price1=70\nVictim: assert.equal(globalThis.tax1 ?? 100,100)\nexport function refresh(){globalThis.tax1=70}\nexport function clear(){globalThis.rate1=70}\nexport function load(){globalThis.price1=70}\nexport function read(){return globalThis.tax1 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": "B",
+      "inferenceMs": 2617,
+      "arms": {
+        "random": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 16,
+          "elapsedMs": 3389
+        },
+        "static": {
+          "hint": [
+            "A.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 3166
+        },
+        "semantic": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 16,
+          "elapsedMs": 6457
+        },
+        "hybrid": {
+          "hint": [
+            "A.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 3268
+        },
+        "unguided": {
+          "hint": [],
+          "files": [
+            "A.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 4159
+        }
+      }
+    },
+    {
+      "kind": "direct",
+      "expected": [
+        "B.test.mjs"
+      ],
+      "replay": [
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        },
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        }
+      ],
+      "prompt": "A: globalThis.tax2=70\nB: globalThis.rate2=70\nC: globalThis.price2=70\nVictim: assert.equal(globalThis.rate2 ?? 100,100)\nexport function refresh(){globalThis.tax2=70}\nexport function clear(){globalThis.rate2=70}\nexport function load(){globalThis.price2=70}\nexport function read(){return globalThis.rate2 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": "B",
+      "inferenceMs": 4150,
+      "arms": {
+        "static": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 4584
+        },
+        "semantic": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 8308
+        },
+        "hybrid": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 4030
+        },
+        "unguided": {
+          "hint": [],
+          "files": [
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 4906
+        },
+        "random": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 3299
+        }
+      }
+    },
+    {
+      "kind": "indirect",
+      "expected": [
+        "B.test.mjs"
+      ],
+      "replay": [
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        },
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        }
+      ],
+      "prompt": "A: api.refresh()\nB: api.clear()\nC: api.load()\nVictim: assert.equal(api.read(),100)\nexport function refresh(){globalThis.tax3=70}\nexport function clear(){globalThis.rate3=70}\nexport function load(){globalThis.price3=70}\nexport function read(){return globalThis.rate3 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": "C",
+      "inferenceMs": 2705,
+      "arms": {
+        "semantic": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 6904
+        },
+        "hybrid": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 7547
+        },
+        "unguided": {
+          "hint": [],
+          "files": [
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 7050
+        },
+        "random": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 3283
+        },
+        "static": {
+          "hint": [],
+          "files": [
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 6112
+        }
+      }
+    },
+    {
+      "kind": "indirect",
+      "expected": [
+        "C.test.mjs"
+      ],
+      "replay": [
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        },
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        }
+      ],
+      "prompt": "A: api.refresh()\nB: api.clear()\nC: api.load()\nVictim: assert.equal(api.read(),100)\nexport function refresh(){globalThis.tax4=70}\nexport function clear(){globalThis.rate4=70}\nexport function load(){globalThis.price4=70}\nexport function read(){return globalThis.price4 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": "C",
+      "inferenceMs": 3891,
+      "arms": {
+        "hybrid": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 9141
+        },
+        "unguided": {
+          "hint": [],
+          "files": [
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 20,
+          "elapsedMs": 5777
+        },
+        "random": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 3651
+        },
+        "static": {
+          "hint": [],
+          "files": [
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 20,
+          "elapsedMs": 6364
+        },
+        "semantic": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 7742
+        }
+      }
+    },
+    {
+      "kind": "indirect",
+      "expected": [
+        "A.test.mjs"
+      ],
+      "replay": [
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        },
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        }
+      ],
+      "prompt": "A: api.refresh()\nB: api.clear()\nC: api.load()\nVictim: assert.equal(api.read(),100)\nexport function refresh(){globalThis.tax5=70}\nexport function clear(){globalThis.rate5=70}\nexport function load(){globalThis.price5=70}\nexport function read(){return globalThis.tax5 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": "C",
+      "inferenceMs": 3347,
+      "arms": {
+        "unguided": {
+          "hint": [],
+          "files": [
+            "A.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 4880
+        },
+        "random": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 16,
+          "elapsedMs": 3552
+        },
+        "static": {
+          "hint": [],
+          "files": [
+            "A.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 14,
+          "elapsedMs": 3554
+        },
+        "semantic": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 16,
+          "elapsedMs": 9131
+        },
+        "hybrid": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 16,
+          "elapsedMs": 8144
+        }
+      }
+    },
+    {
+      "kind": "pair",
+      "expected": [
+        "A.test.mjs",
+        "B.test.mjs"
+      ],
+      "replay": [
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        },
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        }
+      ],
+      "prompt": "A: globalThis.tax6=70\nB: globalThis.rate6=70\nC: globalThis.price6=70\nVictim: assert.equal((globalThis.tax6 && globalThis.rate6) ?? 100,100)\nexport function refresh(){globalThis.tax6=70}\nexport function clear(){globalThis.rate6=70}\nexport function load(){globalThis.price6=70}\nexport function read(){return globalThis.tax6 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": "B",
+      "inferenceMs": 4722,
+      "arms": {
+        "random": {
+          "hint": [
+            "A.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs",
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 22,
+          "elapsedMs": 5548
+        },
+        "static": {
+          "hint": [
+            "A.test.mjs",
+            "B.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs",
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 4055
+        },
+        "semantic": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs",
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 20,
+          "elapsedMs": 8941
+        },
+        "hybrid": {
+          "hint": [
+            "A.test.mjs",
+            "B.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs",
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 3985
+        },
+        "unguided": {
+          "hint": [],
+          "files": [
+            "A.test.mjs",
+            "B.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 22,
+          "elapsedMs": 4975
+        }
+      }
+    },
+    {
+      "kind": "pair",
+      "expected": [
+        "A.test.mjs",
+        "C.test.mjs"
+      ],
+      "replay": [
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        },
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        }
+      ],
+      "prompt": "A: globalThis.tax7=70\nB: globalThis.rate7=70\nC: globalThis.price7=70\nVictim: assert.equal((globalThis.price7 && globalThis.tax7) ?? 100,100)\nexport function refresh(){globalThis.tax7=70}\nexport function clear(){globalThis.rate7=70}\nexport function load(){globalThis.price7=70}\nexport function read(){return globalThis.price7 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": "B",
+      "inferenceMs": 2903,
+      "arms": {
+        "static": {
+          "hint": [
+            "A.test.mjs",
+            "C.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs",
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 3832
+        },
+        "semantic": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs",
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 22,
+          "elapsedMs": 7952
+        },
+        "hybrid": {
+          "hint": [
+            "A.test.mjs",
+            "C.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs",
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 3799
+        },
+        "unguided": {
+          "hint": [],
+          "files": [
+            "A.test.mjs",
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 20,
+          "elapsedMs": 4189
+        },
+        "random": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "A.test.mjs",
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 22,
+          "elapsedMs": 4410
+        }
+      }
+    },
+    {
+      "kind": "pair",
+      "expected": [
+        "B.test.mjs",
+        "C.test.mjs"
+      ],
+      "replay": [
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        },
+        {
+          "passed": false,
+          "fingerprint": "a3491263d4e163d4e2dc87cc83c23f99ec80912a11d99ed54caafac3e21f7606"
+        }
+      ],
+      "prompt": "A: globalThis.tax8=70\nB: globalThis.rate8=70\nC: globalThis.price8=70\nVictim: assert.equal((globalThis.rate8 && globalThis.price8) ?? 100,100)\nexport function refresh(){globalThis.tax8=70}\nexport function clear(){globalThis.rate8=70}\nexport function load(){globalThis.price8=70}\nexport function read(){return globalThis.rate8 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": "B",
+      "inferenceMs": 2685,
+      "arms": {
+        "semantic": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs",
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 6626
+        },
+        "hybrid": {
+          "hint": [
+            "B.test.mjs",
+            "C.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs",
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 4216
+        },
+        "unguided": {
+          "hint": [],
+          "files": [
+            "B.test.mjs",
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 4162
+        },
+        "random": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs",
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 3864
+        },
+        "static": {
+          "hint": [
+            "B.test.mjs",
+            "C.test.mjs"
+          ],
+          "files": [
+            "B.test.mjs",
+            "C.test.mjs"
+          ],
+          "verdict": "CONFIRMED_POLLUTER",
+          "correct": true,
+          "probes": 18,
+          "elapsedMs": 4125
+        }
+      }
+    },
+    {
+      "kind": "clean",
+      "expected": [],
+      "replay": [
+        {
+          "passed": true
+        },
+        {
+          "passed": true
+        }
+      ],
+      "prompt": "A: globalThis.tax9=70\nB: globalThis.rate9=70\nC: globalThis.price9=70\nVictim: assert.equal(globalThis.unrelated ?? 100,100)\nexport function refresh(){globalThis.tax9=70}\nexport function clear(){globalThis.rate9=70}\nexport function load(){globalThis.price9=70}\nexport function read(){return globalThis.price9 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": null,
+      "inferenceMs": 0,
+      "arms": {
+        "hybrid": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 2016
+        },
+        "unguided": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 2189
+        },
+        "random": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 2095
+        },
+        "static": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 2463
+        },
+        "semantic": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 1975
+        }
+      }
+    },
+    {
+      "kind": "clean",
+      "expected": [],
+      "replay": [
+        {
+          "passed": true
+        },
+        {
+          "passed": true
+        }
+      ],
+      "prompt": "A: globalThis.tax10=70\nB: globalThis.rate10=70\nC: globalThis.price10=70\nVictim: assert.equal(globalThis.unrelated ?? 100,100)\nexport function refresh(){globalThis.tax10=70}\nexport function clear(){globalThis.rate10=70}\nexport function load(){globalThis.price10=70}\nexport function read(){return globalThis.rate10 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": null,
+      "inferenceMs": 0,
+      "arms": {
+        "unguided": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 1893
+        },
+        "random": {
+          "hint": [
+            "B.test.mjs"
+          ],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 2107
+        },
+        "static": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 2017
+        },
+        "semantic": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 3448
+        },
+        "hybrid": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 2135
+        }
+      }
+    },
+    {
+      "kind": "clean",
+      "expected": [],
+      "replay": [
+        {
+          "passed": true
+        },
+        {
+          "passed": true
+        }
+      ],
+      "prompt": "A: globalThis.tax11=70\nB: globalThis.rate11=70\nC: globalThis.price11=70\nVictim: assert.equal(globalThis.unrelated ?? 100,100)\nexport function refresh(){globalThis.tax11=70}\nexport function clear(){globalThis.rate11=70}\nexport function load(){globalThis.price11=70}\nexport function read(){return globalThis.tax11 ?? 100}\nWhich earlier test changes the value the victim reads? Follow the function calls. Choose the single most likely label.",
+      "chosen": null,
+      "inferenceMs": 0,
+      "arms": {
+        "random": {
+          "hint": [
+            "C.test.mjs"
+          ],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 1955
+        },
+        "static": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 2175
+        },
+        "semantic": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 2037
+        },
+        "hybrid": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 2097
+        },
+        "unguided": {
+          "hint": [],
+          "files": [],
+          "verdict": "INCONCLUSIVE",
+          "correct": true,
+          "probes": 10,
+          "elapsedMs": 1922
+        }
+      }
+    }
+  ]
+}

@@ -198,9 +198,9 @@ async function repair(input: RepairInput, worktreePath: string) {
     timeoutSec,
     vortexEnv,
   });
-  if (reply.status === 'POLICY_VIOLATION') return violation(['Tirion denied the operation']);
+  if (reply.status === 'POLICY_VIOLATION') return violation(['Repair adapter denied the operation']);
   if (reply.status !== 'SUCCESS')
-    return result(reply.status, 'ABSTAINED', ['Tirion did not complete']);
+    return result(reply.status, 'ABSTAINED', ['Repair adapter did not complete']);
   if (input.requireVortex && reply.vortex_passed === undefined)
     return result(
       'NO_CHANGE',

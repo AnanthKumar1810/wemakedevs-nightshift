@@ -1,0 +1,1233 @@
+{
+  "mode": "position",
+  "node": "v24.24.0",
+  "cases": 32,
+  "summary": {
+    "baseline": {
+      "correct": 32,
+      "falseAccusations": 0,
+      "probes": 516,
+      "elapsedMs": 78167,
+      "selectionMs": 0,
+      "inconclusive": 12
+    },
+    "guided": {
+      "correct": 32,
+      "falseAccusations": 0,
+      "probes": 512,
+      "elapsedMs": 77631,
+      "selectionMs": 0,
+      "inconclusive": 12
+    }
+  },
+  "rows": [
+    {
+      "kind": "cache",
+      "variant": 0,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "currency.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "currency.test.mjs"
+        ],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2650,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "currency.test.mjs"
+        ],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2508,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "cache",
+      "variant": 1,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "region.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "region.test.mjs"
+        ],
+        "probes": 22,
+        "selectionMs": 0,
+        "elapsedMs": 3445,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "region.test.mjs"
+        ],
+        "probes": 24,
+        "selectionMs": 0,
+        "elapsedMs": 3393,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "cache",
+      "variant": 2,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "discount.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "discount.test.mjs"
+        ],
+        "probes": 20,
+        "selectionMs": 0,
+        "elapsedMs": 2771,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "discount.test.mjs"
+        ],
+        "probes": 18,
+        "selectionMs": 0,
+        "elapsedMs": 2515,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "cache",
+      "variant": 3,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "locale.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "locale.test.mjs"
+        ],
+        "probes": 22,
+        "selectionMs": 0,
+        "elapsedMs": 3085,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "locale.test.mjs"
+        ],
+        "probes": 24,
+        "selectionMs": 0,
+        "elapsedMs": 3530,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "pair",
+      "variant": 0,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "currency.test.mjs",
+          "account.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "currency.test.mjs",
+          "account.test.mjs"
+        ],
+        "probes": 30,
+        "selectionMs": 0,
+        "elapsedMs": 4150,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "currency.test.mjs",
+          "account.test.mjs"
+        ],
+        "probes": 36,
+        "selectionMs": 0,
+        "elapsedMs": 5349,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "pair",
+      "variant": 1,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "region.test.mjs",
+          "shipping.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "region.test.mjs",
+          "shipping.test.mjs"
+        ],
+        "probes": 42,
+        "selectionMs": 0,
+        "elapsedMs": 6304,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "region.test.mjs",
+          "shipping.test.mjs"
+        ],
+        "probes": 32,
+        "selectionMs": 0,
+        "elapsedMs": 4688,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "pair",
+      "variant": 2,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "discount.test.mjs",
+          "locale.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "discount.test.mjs",
+          "locale.test.mjs"
+        ],
+        "probes": 46,
+        "selectionMs": 0,
+        "elapsedMs": 6656,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "discount.test.mjs",
+          "locale.test.mjs"
+        ],
+        "probes": 38,
+        "selectionMs": 0,
+        "elapsedMs": 5340,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "pair",
+      "variant": 3,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "locale.test.mjs",
+          "shipping.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "locale.test.mjs",
+          "shipping.test.mjs"
+        ],
+        "probes": 24,
+        "selectionMs": 0,
+        "elapsedMs": 3616,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "locale.test.mjs",
+          "shipping.test.mjs"
+        ],
+        "probes": 26,
+        "selectionMs": 0,
+        "elapsedMs": 3556,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "environment",
+      "variant": 0,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "currency.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "currency.test.mjs"
+        ],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2374,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "currency.test.mjs"
+        ],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2144,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "environment",
+      "variant": 1,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "region.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "region.test.mjs"
+        ],
+        "probes": 22,
+        "selectionMs": 0,
+        "elapsedMs": 2945,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "region.test.mjs"
+        ],
+        "probes": 24,
+        "selectionMs": 0,
+        "elapsedMs": 3766,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "environment",
+      "variant": 2,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "discount.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "discount.test.mjs"
+        ],
+        "probes": 20,
+        "selectionMs": 0,
+        "elapsedMs": 3084,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "discount.test.mjs"
+        ],
+        "probes": 18,
+        "selectionMs": 0,
+        "elapsedMs": 2631,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "environment",
+      "variant": 3,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "locale.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "locale.test.mjs"
+        ],
+        "probes": 22,
+        "selectionMs": 0,
+        "elapsedMs": 3503,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "locale.test.mjs"
+        ],
+        "probes": 24,
+        "selectionMs": 0,
+        "elapsedMs": 3482,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "reset",
+      "variant": 0,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "PASS",
+        "PASS"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 12,
+        "selectionMs": 0,
+        "elapsedMs": 2132,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 12,
+        "selectionMs": 0,
+        "elapsedMs": 1734,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "reset",
+      "variant": 1,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "PASS",
+        "PASS"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2228,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2351,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "reset",
+      "variant": 2,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "PASS",
+        "PASS"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 14,
+        "selectionMs": 0,
+        "elapsedMs": 2245,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 14,
+        "selectionMs": 0,
+        "elapsedMs": 2004,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "reset",
+      "variant": 3,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "PASS",
+        "PASS"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2496,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2811,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "persistent",
+      "variant": 0,
+      "expected": "STANDALONE_FAILURE",
+      "allowed": [],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "STANDALONE_FAILURE",
+        "files": [],
+        "probes": 2,
+        "selectionMs": 0,
+        "elapsedMs": 319,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "STANDALONE_FAILURE",
+        "files": [],
+        "probes": 2,
+        "selectionMs": 0,
+        "elapsedMs": 286,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "persistent",
+      "variant": 1,
+      "expected": "STANDALONE_FAILURE",
+      "allowed": [],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "STANDALONE_FAILURE",
+        "files": [],
+        "probes": 2,
+        "selectionMs": 0,
+        "elapsedMs": 528,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "STANDALONE_FAILURE",
+        "files": [],
+        "probes": 2,
+        "selectionMs": 0,
+        "elapsedMs": 474,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "persistent",
+      "variant": 2,
+      "expected": "STANDALONE_FAILURE",
+      "allowed": [],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "STANDALONE_FAILURE",
+        "files": [],
+        "probes": 2,
+        "selectionMs": 0,
+        "elapsedMs": 600,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "STANDALONE_FAILURE",
+        "files": [],
+        "probes": 2,
+        "selectionMs": 0,
+        "elapsedMs": 524,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "persistent",
+      "variant": 3,
+      "expected": "STANDALONE_FAILURE",
+      "allowed": [],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "STANDALONE_FAILURE",
+        "files": [],
+        "probes": 2,
+        "selectionMs": 0,
+        "elapsedMs": 249,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "STANDALONE_FAILURE",
+        "files": [],
+        "probes": 2,
+        "selectionMs": 0,
+        "elapsedMs": 252,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "clean",
+      "variant": 0,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "PASS",
+        "PASS"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2729,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 4469,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "clean",
+      "variant": 1,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "PASS",
+        "PASS"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2208,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2461,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "clean",
+      "variant": 2,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "PASS",
+        "PASS"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2503,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2212,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "clean",
+      "variant": 3,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "PASS",
+        "PASS"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2598,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2381,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "skip",
+      "variant": 0,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "SKIP",
+        "SKIP"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 1,
+        "selectionMs": 0,
+        "elapsedMs": 126,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 1,
+        "selectionMs": 0,
+        "elapsedMs": 127,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "skip",
+      "variant": 1,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "SKIP",
+        "SKIP"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 1,
+        "selectionMs": 0,
+        "elapsedMs": 119,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 1,
+        "selectionMs": 0,
+        "elapsedMs": 138,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "skip",
+      "variant": 2,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "SKIP",
+        "SKIP"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 1,
+        "selectionMs": 0,
+        "elapsedMs": 159,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 1,
+        "selectionMs": 0,
+        "elapsedMs": 167,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "skip",
+      "variant": 3,
+      "expected": "INCONCLUSIVE",
+      "allowed": [],
+      "repeat": [
+        "SKIP",
+        "SKIP"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 1,
+        "selectionMs": 0,
+        "elapsedMs": 143,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "INCONCLUSIVE",
+        "files": [],
+        "probes": 1,
+        "selectionMs": 0,
+        "elapsedMs": 144,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "alternative",
+      "variant": 0,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "currency.test.mjs"
+        ],
+        [
+          "account.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "currency.test.mjs"
+        ],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2589,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "currency.test.mjs"
+        ],
+        "probes": 16,
+        "selectionMs": 0,
+        "elapsedMs": 2666,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "alternative",
+      "variant": 1,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "region.test.mjs"
+        ],
+        [
+          "shipping.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "region.test.mjs"
+        ],
+        "probes": 22,
+        "selectionMs": 0,
+        "elapsedMs": 3385,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "region.test.mjs"
+        ],
+        "probes": 24,
+        "selectionMs": 0,
+        "elapsedMs": 3505,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "alternative",
+      "variant": 2,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "discount.test.mjs"
+        ],
+        [
+          "locale.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "discount.test.mjs"
+        ],
+        "probes": 20,
+        "selectionMs": 0,
+        "elapsedMs": 2754,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "discount.test.mjs"
+        ],
+        "probes": 18,
+        "selectionMs": 0,
+        "elapsedMs": 2547,
+        "falseAccusation": false,
+        "correct": true
+      }
+    },
+    {
+      "kind": "alternative",
+      "variant": 3,
+      "expected": "CONFIRMED_POLLUTER",
+      "allowed": [
+        [
+          "locale.test.mjs"
+        ],
+        [
+          "shipping.test.mjs"
+        ]
+      ],
+      "repeat": [
+        "FAIL",
+        "FAIL"
+      ],
+      "baseline": {
+        "selected": [],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "locale.test.mjs"
+        ],
+        "probes": 22,
+        "selectionMs": 0,
+        "elapsedMs": 3474,
+        "falseAccusation": false,
+        "correct": true
+      },
+      "guided": {
+        "selected": [
+          "currency.test.mjs",
+          "discount.test.mjs"
+        ],
+        "verdict": "CONFIRMED_POLLUTER",
+        "files": [
+          "locale.test.mjs"
+        ],
+        "probes": 24,
+        "selectionMs": 0,
+        "elapsedMs": 3476,
+        "falseAccusation": false,
+        "correct": true
+      }
+    }
+  ]
+}

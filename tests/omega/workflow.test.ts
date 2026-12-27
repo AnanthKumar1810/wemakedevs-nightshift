@@ -257,3 +257,56 @@ test('W09 timed out triage preserves evidence and disables repairs', async (t) =
   assert.equal(result.verificationVerdict.status, 'ABSTAINED');
   assert.equal(result.verifierReview.recommendedStatus, 'ABSTAINED');
 });
+
+test('W10 direct shared state skips model triage and survives model outage', async (t) => {
+  const o = setup(fixture(t));
+  o.candidatePredecessors.push(broken);
+  // Simulated runner here keeps the focus on model calls and checkpoint binding.
+  o.runner = async ({ probeType, sequence }) => {
+    const passed = !sequence.slice(0, sequence.indexOf(victim)).includes(polluter);
+    return {
+      passed,
+      probeType,
+      sequence,
+      durationMs: 1,
+      exitCode: Number(!passed),
+      stdoutHash: 'synthetic',
+      skipped: false,
+      timedOut: false,
+    };
+  };
+  o.allowModelFallback = true;
+  o.sourceContext = {
+    sources: {},
+    selected: [polluter],
+    matches: [{ file: polluter, resources: ['cache'] }],
+  };
+  const roles: string[] = [];
+  o.model!.provider!.generate = async ({ agent }) => {
+    roles.push(agent.id);
+    throw Error('offline');
+  };
+  const result = await runIncidentWorkflow(o);
+  assert.deepEqual(roles, ['falsifyshift-investigator']);
+  assert.equal(result.fallbackStage, 'investigate');
+  assert.deepEqual(result.diagnosis.polluterFiles, [polluter]);
+  assert.equal(result.verificationVerdict.status, 'ABSTAINED');
+  await assert.rejects(
+    resumeIncidentWorkflow('run4', { ...o, sourceContext: undefined }),
+    /conflicting/,
+  );
+});
+test('W11 unresolved source reaches triage and invalid selection falls back', async (t) => {
+  const o = setup(fixture(t), broken);
+  o.sourceContext = { sources: { 'helper.js': 'function proxy(){}' }, matches: [], selected: [] };
+  o.allowModelFallback = true;
+  let prompt = '';
+  o.model!.provider!.generate = async (req) => {
+    prompt = String(req.messages.at(-1)?.content);
+    return { content: JSON.stringify({ ...triage, selectedPredecessors: ['invented.js'] }) };
+  };
+  const result = await runIncidentWorkflow(o);
+  assert.match(prompt, /function proxy/);
+  assert.equal(result.fallbackStage, 'triage');
+  assert.equal(result.diagnosis.verdict, 'STANDALONE_FAILURE');
+});

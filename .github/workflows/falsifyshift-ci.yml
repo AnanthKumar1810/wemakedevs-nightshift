@@ -1,0 +1,31 @@
+name: FalsifyShift investigation
+on:
+  push:
+    branches: [forgehacks/evidence-review]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  investigate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test
+      - name: Replay reviewed incident and publish evidence
+        run: |
+          npm run --silent investigate > incident.json
+          {
+            echo '### Checkout investigation'
+            echo '```json'
+            cat incident.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

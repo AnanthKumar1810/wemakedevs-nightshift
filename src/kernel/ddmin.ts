@@ -33,13 +33,21 @@ function partitions(files: string[], n: number) {
   return chunks.concat(complements);
 }
 
-async function minimize(files: string[], reproduces: (part: string[]) => Promise<boolean>) {
+async function minimize(
+  files: string[],
+  reproduces: (part: string[]) => Promise<boolean>,
+  priority: Set<string>,
+) {
   let current = files;
   let n = 2;
   const ruledOut = new Set<string>();
   while (current.length > 1) {
     let smaller: string[] | undefined;
-    for (const part of partitions(current, n)) {
+    // Rank whole subsets. Never change replay order inside a subset.
+    const parts = partitions(current, n);
+    const score = (part: string[]) => part.reduce((sum, f) => sum + Number(priority.has(f)), 0);
+    if (priority.size) parts.sort((a, b) => score(b) - score(a));
+    for (const part of parts) {
       const key = JSON.stringify(part);
       if (ruledOut.has(key)) continue;
       if (await reproduces(part)) {
@@ -196,13 +204,12 @@ export async function diagnoseOrderDependency(input: Investigation) {
     }
     // AI can suggest a shortcut but cannot remove candidates from the baseline.
     const preferred = prefix.filter((file) => input.preferredPredecessors?.includes(file));
-    // At length m the reducer tries at most 2+4+...+m partitions
-    // (and their complements), and can shrink at most once per length.
-    // Cap by the number of distinct proper subsets for small m.
-    let reserve = 3;
-    for (let m = 2; m <= prefix.length && reserve * trials <= room(); m++)
-      reserve += Math.min(2 ** Math.min(30, m) - 2, 6 * m);
+    // Allow up to two probes per binary split for a single writer, plus
+    // fresh forward, reverse and control groups. Interactions may cost more.
+    const reserve = 3 + 2 * Math.ceil(Math.log2(prefix.length));
     const spare = () => room() >= (reserve + 1) * trials;
+    const priority = new Set<string>();
+    if (spare() && preferred.length < prefix.length) preferred.forEach((f) => priority.add(f));
     let search = prefix;
     if (preferred.length && preferred.length < prefix.length && spare()) {
       if (await reproduces(preferred)) search = preferred;
@@ -219,7 +226,15 @@ export async function diagnoseOrderDependency(input: Investigation) {
           search = ordered;
       }
     }
-    const minimal = await minimize(search, reproduces);
+    const minimal = await minimize(
+      search,
+      async (part) => {
+        if (!eliminated.has(JSON.stringify(part)) && room() < 4 * trials && priority.size)
+          throw new Uncertain('Probe budget exhausted before final controls');
+        return reproduces(part);
+      },
+      priority,
+    );
     if (minimal.includes(control)) throw new Uncertain('Control overlaps polluters');
     if (await passes('ORD', [...minimal, victim]))
       throw new Uncertain('Forward failure disappeared');

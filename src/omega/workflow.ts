@@ -37,6 +37,7 @@ export type WorkflowOptions = Parameters<typeof diagnoseOrderDependency>[0] & {
   storePath: string;
   model?: ProviderOptions;
   allowModelFallback?: boolean;
+  sourceContext?: import('../analysis/static-context.js').SourceContext;
   adaptiveTriage?: boolean;
   sonarClient?: Pick<SonarClient, 'fetchOpenIssues'>;
   repairConfig?: Omit<
@@ -47,6 +48,7 @@ export type WorkflowOptions = Parameters<typeof diagnoseOrderDependency>[0] & {
   onStageCommitted?: (stageName: string) => void | Promise<void>;
 };
 const decisions = z.object({
+  staticTriage: z.boolean().optional(),
   fallbackStage: z.enum(['triage', 'revision', 'investigate', 'verify']).optional(),
   triage: TriageDecisionSchema,
   revisedTriage: TriageDecisionSchema.optional(),
@@ -102,21 +104,39 @@ function operations(
       const issues = await o.sonarClient
         ?.fetchOpenIssues()
         .catch(() => ({ status: 'SONAR_UNAVAILABLE', issues: [] }));
-      state.triage = await consult(
-        'triage',
-        () => agents.triage(incident, victimFile, candidatePredecessors, issues),
-        TriageDecisionSchema.parse({
-          priority: 'MEDIUM',
-          selectedPredecessors: candidatePredecessors,
-          hypotheses: ['REGRESSION', 'ORDER_DEPENDENCY'].map((kind) => ({
-            id: kind,
-            kind,
-            claim: kind,
-            status: 'PROPOSED',
-          })),
-          rationale: 'Provider unavailable or invalid. Evaluate the complete sequence.',
-        }),
-      );
+      const direct = o.sourceContext?.selected ?? [];
+      const staticHint =
+        direct.length > 0 &&
+        direct.length < candidatePredecessors.length &&
+        JSON.stringify(candidatePredecessors.filter((f) => direct.includes(f))) ===
+          JSON.stringify(direct);
+      const defaultTriage = TriageDecisionSchema.parse({
+        priority: 'MEDIUM',
+        selectedPredecessors: staticHint ? direct : candidatePredecessors,
+        hypotheses: ['REGRESSION', 'ORDER_DEPENDENCY'].map((kind) => ({
+          id: kind,
+          kind,
+          claim: kind,
+          status: 'PROPOSED',
+        })),
+        rationale: staticHint
+          ? 'Static shared-state overlap. Confirm by replay.'
+          : 'Provider unavailable or invalid. Evaluate the complete sequence.',
+      });
+      if (staticHint) state.staticTriage = true;
+      state.triage = staticHint
+        ? defaultTriage
+        : await consult(
+            'triage',
+            () =>
+              agents.triage(
+                incident,
+                victimFile,
+                candidatePredecessors,
+                o.sourceContext ? { issues, untrustedSource: o.sourceContext.sources } : issues,
+              ),
+            defaultTriage,
+          );
       return state.triage.priority;
     },
     async investigate() {
@@ -136,6 +156,7 @@ function operations(
                     observed:
                       'Full sequence fails, but the suggested subset passed. Suggest a different subset.',
                     passedSubset,
+                    untrustedSource: o.sourceContext?.sources,
                   },
                 );
                 return state.revisedTriage.selectedPredecessors;
@@ -236,6 +257,7 @@ function bindInput(o: WorkflowOptions) {
         fallback: o.allowModelFallback
           ? { timeout: o.model?.timeoutMs, model: o.model?.model ?? process.env.OMEGA_MODEL }
           : undefined,
+        sourceContext: o.sourceContext,
         adaptiveTriage: o.adaptiveTriage || undefined,
         allowed: repairConfig?.allowedWritePrefixes,
         protected: repairConfig?.protectedTestFiles,

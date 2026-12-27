@@ -1,3 +1,4 @@
+import { inspectSources } from '../analysis/static-context.js';
 import { snapshot } from './targets.js';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -142,6 +143,10 @@ export async function investigate(
       timeoutMs: target.timeoutMs,
     },
     allowModelFallback: !job.offline && !services.modelProvider,
+    sourceContext:
+      !job.offline && process.env.OMEGA_SOURCE_CONTEXT === '1'
+        ? inspectSources(target.workspaceRoot, incident.testId, prefix, target.stateFiles)
+        : undefined,
     adaptiveTriage: !job.offline && process.env.OMEGA_ADAPTIVE_TRIAGE === '1',
     model: { provider: services.modelProvider },
     sonarClient: services.sonarClient,
@@ -186,10 +191,12 @@ export async function investigate(
     probes: job.evidence ?? [],
     decisionSource: result.fallbackStage
       ? 'Deterministic fallback at ' + result.fallbackStage
-      : job.offline
-        ? 'Scripted offline replay'
-        : services.modelProvider
-          ? 'Injected provider'
-          : 'Omega provider',
+      : result.staticTriage
+        ? 'Static triage with model review'
+        : job.offline
+          ? 'Scripted offline replay'
+          : services.modelProvider
+            ? 'Injected provider'
+            : 'Omega provider',
   };
 }
